@@ -2,10 +2,10 @@
 // system and the mission chain, all stepped at a fixed rate. Rendering and sound effects
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
-  CAR, DAY_LENGTH, DAY_START, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=6';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=6';
-import { MISSIONS } from './missions.js?v=6';
+  CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
+} from './config.js?v=7';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=7';
+import { MISSIONS } from './missions.js?v=7';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -226,9 +226,14 @@ export function createWorld(rng, audio, save) {
     }
     return false;
   }
+  function diff() {
+    const name = typeof window !== 'undefined' ? window.__kotaDifficulty : undefined;
+    return DIFFICULTY[name] || DIFFICULTY.normal;
+  }
   function crime(x, y, amount) {
     const seen = witnessed(x, y);
-    state.wanted = clamp(state.wanted + (seen ? amount : amount * 0.4), 0, 6);
+    const scaled = amount * diff().wantedGain;
+    state.wanted = clamp(state.wanted + (seen ? scaled : scaled * 0.4), 0, 6);
     if (seen) state.lastCrimeT = state.time;
   }
   function scarePeds(x, y, radius) {
@@ -669,8 +674,8 @@ export function createWorld(rng, audio, save) {
     car.angle = turnToward(car.angle, targetAngle, 2.3 * dt);
     car.dirX = Math.cos(car.angle);
     car.dirY = Math.sin(car.angle);
-    let want = stats.maxSpeed;
-    if (d < 60) want = stats.maxSpeed * 0.4;
+    let want = stats.maxSpeed * diff().policeSpeedMul;
+    if (d < 60) want = stats.maxSpeed * diff().policeSpeedMul * 0.4;
     if (!p.car && d < 44) want = 0; // pull up beside a runner rather than run them down
     if (car.reverseT > 0) {
       car.reverseT -= dt;
@@ -722,7 +727,7 @@ export function createWorld(rng, audio, save) {
     const policeCount = state.cars.reduce((n, c) => n + (c.driver === 'police' ? 1 : 0), 0);
     if (state.policeT <= 0) {
       state.policeT = 1.1;
-      if (stars > policeCount && policeCount < 5) {
+      if (stars > policeCount && policeCount < diff().policeCap) {
         for (let tries = 0; tries < 10; tries += 1) {
           const a = rng.range(0, Math.PI * 2);
           const x = clamp(p.x + Math.cos(a) * POLICE.spawnDistance, 80, WORLD.width - 80);
@@ -885,7 +890,7 @@ export function createWorld(rng, audio, save) {
       }
     }
     if (!seen && state.time - state.lastCrimeT > WANTED.decayDelay && state.wanted > 0) {
-      state.wanted = Math.max(0, state.wanted - WANTED.decayPerSecond * dt);
+      state.wanted = Math.max(0, state.wanted - WANTED.decayPerSecond * diff().decayMul * dt);
     }
     const focus = p.car ? p.car : p;
     const focusSpeed = p.car ? Math.abs(p.car.speed) : (p.moving ? 120 : 0);
@@ -897,7 +902,7 @@ export function createWorld(rng, audio, save) {
       }
     }
     if (near && focusSpeed < 42 && state.wanted > 0.4) {
-      p.bust += dt / POLICE.bustTime;
+      p.bust += dt / (POLICE.bustTime * diff().bustTimeMul);
       if (p.bust >= 1) {
         state.over = 'busted';
         state.events |= EV_BUSTED;

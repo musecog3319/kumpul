@@ -68,6 +68,14 @@ export const WANTED = {
   witnessRange: 250,
 };
 
+// Police difficulty levels, chosen on the title screen (keys 1/2/3 or the Lv button).
+// 'susah' is the original tuning; 'normal' and 'mudah' soften the chase for casual players.
+export const DIFFICULTY = {
+  mudah: { label: 'MUDAH', wantedGain: 0.55, policeCap: 2, policeSpeedMul: 0.8, bustTimeMul: 2.0, decayMul: 2.4 },
+  normal: { label: 'NORMAL', wantedGain: 0.8, policeCap: 3, policeSpeedMul: 0.9, bustTimeMul: 1.45, decayMul: 1.6 },
+  susah: { label: 'SUSAH', wantedGain: 1, policeCap: 5, policeSpeedMul: 1, bustTimeMul: 1, decayMul: 1 },
+};
+
 export const SAVE_KEY = 'kota-senja.save.v1';
 
 export const PALETTE = {

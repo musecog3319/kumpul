@@ -72,6 +72,7 @@
 <div class="touch">
   <div class="row top">
     <div class="cluster">
+      <button class="tbtn wide" id="lvBtn" type="button">Lv: Normal</button>
       <button class="tbtn wide" data-tap="Enter" type="button">▶ Mulai</button>
       <button class="tbtn wide" data-tap="KeyP" type="button">⏸ Jeda</button>
     </div>
@@ -87,9 +88,26 @@
 <div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG — dorong mentok = lari kencang</div></div>
 <div class="gas" id="gas" style="display:none"><div class="glabel">GAS / REM</div><div class="gtop">▲</div><div class="knob" id="gasKnob"></div><div class="gbot">▼</div></div>
 
-<script type="module" src="./src/main.js?v=6"></script>
+<script type="module" src="./src/main.js?v=7"></script>
 <script>
 (function () {
+  // Level polisi: mudah / normal / susah — tersimpan, berlaku juga buat keyboard 1/2/3.
+  var LEVELS = ['mudah', 'normal', 'susah'];
+  var LABELS = { mudah: 'Lv: Mudah', normal: 'Lv: Normal', susah: 'Lv: Susah' };
+  var savedDiff = null;
+  try { savedDiff = window.localStorage.getItem('kota-senja.difficulty'); } catch (e) {}
+  window.__kotaDifficulty = LEVELS.indexOf(savedDiff) >= 0 ? savedDiff : 'normal';
+  var lvBtn = document.getElementById('lvBtn');
+  function paintLv() { if (lvBtn) lvBtn.textContent = LABELS[window.__kotaDifficulty]; }
+  paintLv();
+  if (lvBtn) lvBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    var i = LEVELS.indexOf(window.__kotaDifficulty);
+    window.__kotaDifficulty = LEVELS[(i + 1) % LEVELS.length];
+    try { window.localStorage.setItem('kota-senja.difficulty', window.__kotaDifficulty); } catch (err) {}
+    paintLv();
+  });
+  setInterval(paintLv, 800);
   function send(code, type) {
     window.dispatchEvent(new KeyboardEvent(type, { code: code, bubbles: true, cancelable: true }));
   }

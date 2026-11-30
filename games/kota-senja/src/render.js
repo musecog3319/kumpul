@@ -1,10 +1,10 @@
 // Drawing only: world state and the current screen in, pixels out. The camera follows the
 // player through the city; the HUD, minimap and menus are drawn in screen space on top.
 // Night is a translucent overlay plus light glows, so the same city reads at noon and 2 am.
-import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=6';
-import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=6';
-import { hash2 } from './random.js?v=6';
-import { STORY_INTRO } from './missions.js?v=6';
+import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=7';
+import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=7';
+import { hash2 } from './random.js?v=7';
+import { STORY_INTRO } from './missions.js?v=7';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -648,6 +648,10 @@ export function createRenderer(canvas) {
       ly += 21;
     }
     ly += 22;
+    const diffName = typeof window !== 'undefined' ? window.__kotaDifficulty : undefined;
+    const diffLabel = diffName === 'mudah' ? 'MUDAH' : diffName === 'susah' ? 'SUSAH' : 'NORMAL';
+    text(`LEVEL POLISI: ${diffLabel} — tekan 1 / 2 / 3 atau tombol Lv buat ganti`, w / 2, ly, 15, '#ffd23e', 'center', 700);
+    ly += 30;
     if (extra.canContinue) {
       text('ENTER — Continue', w / 2, ly, 20, PALETTE.text, 'center', 700);
       text(`saved: $${extra.saveSummary.cash} · job ${Math.min(extra.saveSummary.missionIndex + 1, 6)} of 6 · N — New game`, w / 2, ly + 30, 15, '#8be28b', 'center', 600);
