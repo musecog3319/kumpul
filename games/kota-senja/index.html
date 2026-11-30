@@ -8,7 +8,7 @@
 <script>
 // Penjaga anti-cache: cek versi terbaru; kalau halaman ini basi, segarkan sendiri.
 (function () {
-  var V = '15';
+  var V = '16';
   if (/[?&]baru=/.test(location.search)) return;
   fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     t = (t || '').trim();
@@ -101,7 +101,7 @@
 <div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG</div></div>
 <div class="gas" id="gas" style="display:none"><div class="glabel">GAS / REM</div><div class="gtop">▲</div><div class="knob" id="gasKnob"></div><div class="gbot">▼</div></div>
 
-<script type="module" src="./src/main.js?v=15"></script>
+<script type="module" src="./src/main.js?v=16"></script>
 <script>
 (function () {
   // Level polisi: mudah / normal / susah — tersimpan, berlaku juga buat keyboard 1/2/3.

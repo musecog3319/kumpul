@@ -2,10 +2,10 @@
 // system and the mission chain, all stepped at a fixed rate. Rendering and sound effects
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
-  CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=15';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=15';
-import { MISSIONS } from './missions.js?v=15';
+  CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, STEP, TRAFFIC, WANTED, WORLD,
+} from './config.js?v=16';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=16';
+import { MISSIONS } from './missions.js?v=16';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
