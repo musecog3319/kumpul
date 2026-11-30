@@ -33,10 +33,11 @@
   <canvas id="sky" width="1280" height="720"></canvas>
   <p id="hint">Click the sky, then press ENTER to fly. Arrows or WASD steer,
   Shift / Ctrl work the throttle, P pauses, R restarts.<br>
-  📱 Di HP: pakai tombol di bawah ini — ▶ Terbang untuk mulai, tahan Gas + sampai lepas landas, lalu belok pakai panah.</p>
+  📱 Di HP: paling gampang ketuk 🛫 Lepas Landas — pesawat mulai, ngegas, dan terbang sendiri. Atau manual: ▶ Terbang, tahan Gas +, lalu tahan ▲ hidung naik.</p>
 
   <div class="touch">
     <div class="row">
+      <button class="tbtn big" id="takeoffBtn" type="button">🛫 Lepas Landas</button>
       <button class="tbtn big" data-tap="Enter" type="button">▶ Terbang</button>
       <button class="tbtn" data-tap="r" type="button">↻<span class="sub">ulang</span></button>
       <button class="tbtn" data-tap="p" type="button">⏸<span class="sub">jeda</span></button>
@@ -74,6 +75,24 @@
       el.addEventListener(t, function () { send(key, 'keyup'); });
     });
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+  document.querySelectorAll('.tbtn').forEach(function (el) {
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+  // 🛫 Lepas Landas: satu ketuk menjalankan urutan lepas landas otomatis —
+  // mulai, gas penuh ~3 detik, lalu tarik hidung ke atas sampai terbang.
+  var tk = document.getElementById('takeoffBtn');
+  if (tk) tk.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    tk.disabled = true;
+    send('Enter', 'keydown');
+    setTimeout(function () { send('Enter', 'keyup'); }, 70);
+    setTimeout(function () { send('Shift', 'keydown'); }, 200);
+    setTimeout(function () {
+      send('Shift', 'keyup');
+      send('ArrowUp', 'keydown');
+    }, 3200);
+    setTimeout(function () { send('ArrowUp', 'keyup'); tk.disabled = false; }, 9000);
   });
 })();
 </script>
