@@ -88,7 +88,7 @@
 <div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG</div></div>
 <div class="gas" id="gas" style="display:none"><div class="glabel">GAS / REM</div><div class="gtop">▲</div><div class="knob" id="gasKnob"></div><div class="gbot">▼</div></div>
 
-<script type="module" src="./src/main.js?v=8"></script>
+<script type="module" src="./src/main.js?v=9"></script>
 <script>
 (function () {
   // Level polisi: mudah / normal / susah — tersimpan, berlaku juga buat keyboard 1/2/3.
@@ -212,6 +212,17 @@
       if (!window.__kotaCar && window.__kotaGas.active) gasReset();
     }, 300);
   }
+  // Kalau aplikasi ditinggal/pindah tab, lepas semua stik biar tidak nyangkut pas balik.
+  function resetSticks() {
+    if (window.__kotaJoy) { window.__kotaJoy.x = 0; window.__kotaJoy.y = 0; window.__kotaJoy.active = false; }
+    if (window.__kotaGas) { window.__kotaGas.y = 0; window.__kotaGas.active = false; }
+    var k = document.getElementById('joyKnob');
+    if (k) k.style.transform = 'translate(-50%, -50%)';
+    var g = document.getElementById('gasKnob');
+    if (g) g.style.transform = 'translate(-50%, -50%)';
+  }
+  window.addEventListener('blur', resetSticks);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) resetSticks(); });
   // Tombol Mulai cuma perlu di luar permainan — sembunyikan saat sedang main biar layar lega.
   var startBtn = document.getElementById('startBtn');
   if (startBtn) {

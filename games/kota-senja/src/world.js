@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=8';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=8';
-import { MISSIONS } from './missions.js?v=8';
+} from './config.js?v=9';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=9';
+import { MISSIONS } from './missions.js?v=9';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -16,11 +16,11 @@ const CAR_COLORS = ['#c94f42', '#4277c9', '#c9c9c9', '#3f3f46', '#e0a83c', '#5da
 const SPORT_COLORS = ['#d8232a', '#e33f8e', '#ffb400'];
 const PED_COLORS = ['#e8b04b', '#7fb069', '#5aa9e6', '#ef6461', '#c39bd3', '#f2e6cf', '#76c7c0', '#e5989b'];
 const KIND_STATS = {
-  hatch: { maxSpeed: 300, accel: 280 },
-  sedan: { maxSpeed: 330, accel: 300 },
-  taxi: { maxSpeed: 320, accel: 295 },
-  pickup: { maxSpeed: 295, accel: 310 },
-  sport: { maxSpeed: 415, accel: 390 },
+  hatch: { maxSpeed: 238, accel: 235 },
+  sedan: { maxSpeed: 258, accel: 250 },
+  taxi: { maxSpeed: 250, accel: 245 },
+  pickup: { maxSpeed: 232, accel: 255 },
+  sport: { maxSpeed: 320, accel: 320 },
   police: { maxSpeed: POLICE.maxSpeed, accel: POLICE.accel },
 };
 
@@ -573,7 +573,7 @@ export function createWorld(rng, audio, save) {
     car.speed = clamp(car.speed, -CAR.maxReverse, stats.maxSpeed);
     if (Math.abs(car.speed) > 1 && inp.steer !== 0) {
       const dir = car.speed >= 0 ? 1 : -1;
-      car.angle += inp.steer * dir * CAR.grip * dt * clamp(Math.abs(car.speed) / 130, 0.25, 1);
+      car.angle += inp.steer * dir * CAR.grip * dt * clamp(Math.abs(car.speed) / 180, 0.25, 0.9);
     }
     car.dirX = Math.cos(car.angle);
     car.dirY = Math.sin(car.angle);

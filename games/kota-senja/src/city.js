@@ -2,7 +2,7 @@
 // blocks, and a bay along the south edge with a sand strip and a wooden pier promenade.
 // Everything is generated from the run's seed, so the city is stable within a game and in
 // the screenshot scenes, and different between games.
-import { CITY, TILE } from './config.js?v=8';
+import { CITY, TILE } from './config.js?v=9';
 
 export const T_GROUND = 0;
 export const T_ROAD = 1;

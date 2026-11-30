@@ -36,7 +36,7 @@ export const CAR = {
   reverseAccel: 200,
   maxSpeed: 330,
   maxReverse: 120,
-  grip: 3.4, // steering responsiveness
+  grip: 2.4, // steering responsiveness
   roadDrag: 1.15,
   offroadDrag: 2.1,
   enterRange: 52,

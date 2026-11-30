@@ -15,6 +15,7 @@ const PAUSE = new Set(['KeyP', 'Escape']);
 export function createInput(canvas) {
   const keys = new Set();
   let actions = 0;
+  let smoothSteer = 0;
   let mouseX = 0;
   let mouseY = 0;
   let mouseDown = false;
@@ -73,6 +74,10 @@ export function createInput(canvas) {
         let throttle = up ? 1 : 0;
         let brake = down ? 1 : 0;
         if (joy && joy.active && Math.abs(joy.x) > 0.18) steer = joy.x;
+        // Ease the wheel toward the target so stick snaps do not jerk the car.
+        smoothSteer += (steer - smoothSteer) * 0.3;
+        if (Math.abs(smoothSteer) < 0.01 && steer === 0) smoothSteer = 0;
+        steer = smoothSteer;
         const gas = window.__kotaGas;
         if (gas && gas.active) {
           throttle = gas.y < -0.12 ? -gas.y : 0;
