@@ -5,12 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Senja Duel — duel dua petarung di Pendopo Senja</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  /* Kontrol sentuh — hanya muncul di layar sentuh (HP/tablet) */
+  .touch { display: none; }
+  @media (pointer: coarse) {
+    body { align-items: flex-start; }
+    .touch { display: block; margin: 12px auto 4px; max-width: 96vw; }
+    .touch .row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .tbtn {
+      border: 2px solid #4a2a52; background: #2d1b4e; color: #f5f0e6;
+      border-radius: 14px; min-height: 56px; min-width: 56px; padding: 8px 12px;
+      font-family: "Baloo 2", system-ui, sans-serif; font-weight: 700; font-size: 15px;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .tbtn:active { background: #e4572e; border-color: #e4572e; }
+    .tbtn.big { min-height: 60px; font-size: 16px; padding: 10px 18px; background: #e4572e; border-color: #e4572e; }
+    .tbtn .sub { display: block; font-size: 10.5px; font-weight: 600; opacity: .75; }
+    .tlabel { color: rgba(245,240,230,.55); font-size: 12px; font-weight: 700; text-align: center; margin: 2px 0 6px; letter-spacing: .05em; }
+    #touchFight, #touchP2 { display: none; }
+  }
+</style>
 </head>
 <body>
 <main class="wrap">
   <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- Panel sentuh: menu -->
+  <div class="touch" id="touchMenu">
+    <div class="row">
+      <button class="tbtn big" data-tap="Digit1" type="button">▶ Lawan Komputer</button>
+      <button class="tbtn big" data-tap="Digit2" type="button">👥 Dua Pemain</button>
+    </div>
+    <div class="row">
+      <button class="tbtn" data-tap="Enter" type="button">✔ Lanjut</button>
+      <button class="tbtn" data-tap="KeyP" type="button">⏸ Jeda</button>
+    </div>
+  </div>
+
+  <!-- Panel sentuh: bertarung, pemain 1 -->
+  <div class="touch" id="touchFight">
+    <p class="tlabel">🟠 PEMAIN 1 — LARAS</p>
+    <div class="row">
+      <button class="tbtn" data-hold="KeyA" type="button">◀<span class="sub">kiri</span></button>
+      <button class="tbtn" data-hold="KeyD" type="button">▶<span class="sub">kanan</span></button>
+      <button class="tbtn" data-tap="KeyW" type="button">⬆<span class="sub">lompat</span></button>
+      <button class="tbtn" data-hold="KeyS" type="button">🛡<span class="sub">tangkis</span></button>
+      <button class="tbtn" data-tap="KeyF" type="button">👊<span class="sub">pukul</span></button>
+      <button class="tbtn" data-tap="KeyG" type="button">💥<span class="sub">jurus</span></button>
+    </div>
+    <div class="row">
+      <button class="tbtn" data-tap="Enter" type="button">✔ Lanjut</button>
+      <button class="tbtn" data-tap="KeyP" type="button">⏸ Jeda</button>
+    </div>
+  </div>
+
+  <!-- Panel sentuh: pemain 2 (mode dua pemain) -->
+  <div class="touch" id="touchP2">
+    <p class="tlabel">🔵 PEMAIN 2 — BARA</p>
+    <div class="row">
+      <button class="tbtn" data-hold="ArrowLeft" type="button">◀<span class="sub">kiri</span></button>
+      <button class="tbtn" data-hold="ArrowRight" type="button">▶<span class="sub">kanan</span></button>
+      <button class="tbtn" data-tap="ArrowUp" type="button">⬆<span class="sub">lompat</span></button>
+      <button class="tbtn" data-hold="ArrowDown" type="button">🛡<span class="sub">tangkis</span></button>
+      <button class="tbtn" data-tap="KeyK" type="button">👊<span class="sub">pukul</span></button>
+      <button class="tbtn" data-tap="KeyL" type="button">💥<span class="sub">jurus</span></button>
+    </div>
+  </div>
+
   <p id="status" class="status">phase=menu</p>
 </main>
 <script type="module" src="src/main.js"></script>
+<script>
+(function () {
+  function send(code, type) {
+    window.dispatchEvent(new KeyboardEvent(type, { code: code, bubbles: true, cancelable: true }));
+  }
+  function bindTap(el, code) {
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      send(code, 'keydown');
+      setTimeout(function () { send(code, 'keyup'); }, 70);
+    });
+  }
+  function bindHold(el, code) {
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); el.setPointerCapture(e.pointerId); send(code, 'keydown'); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      el.addEventListener(t, function () { send(code, 'keyup'); });
+    });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  document.querySelectorAll('[data-tap]').forEach(function (el) { bindTap(el, el.getAttribute('data-tap')); });
+  document.querySelectorAll('[data-hold]').forEach(function (el) { bindHold(el, el.getAttribute('data-hold')); });
+
+  var statusEl = document.getElementById('status');
+  var menu = document.getElementById('touchMenu');
+  var fight = document.getElementById('touchFight');
+  var p2 = document.getElementById('touchP2');
+  setInterval(function () {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    var t = statusEl.textContent || '';
+    var isMenu = /phase=menu/.test(t);
+    var isHuman = /mode=human/.test(t);
+    menu.style.display = isMenu ? 'block' : 'none';
+    fight.style.display = isMenu ? 'none' : 'block';
+    p2.style.display = (!isMenu && isHuman) ? 'block' : 'none';
+  }, 300);
+})();
+</script>
 </body>
 </html>
