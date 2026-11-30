@@ -81,14 +81,14 @@
     <div class="cluster">
       <button class="tbtn" data-tap="KeyE" type="button">🚗<span class="sub">masuk</span></button>
       <button class="tbtn" data-tap="KeyF" type="button">👊<span class="sub">pukul</span></button>
-      <button class="tbtn" data-hold="Space" type="button">🔫<span class="sub">tembak</span></button>
+      <button class="tbtn" id="shootBtn" data-hold="Space" type="button" style="display:none">🔫<span class="sub">tembak</span></button>
     </div>
   </div>
 </div>
 <div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG</div></div>
 <div class="gas" id="gas" style="display:none"><div class="glabel">GAS / REM</div><div class="gtop">▲</div><div class="knob" id="gasKnob"></div><div class="gbot">▼</div></div>
 
-<script type="module" src="./src/main.js?v=9"></script>
+<script type="module" src="./src/main.js?v=10"></script>
 <script>
 (function () {
   // Level polisi: mudah / normal / susah — tersimpan, berlaku juga buat keyboard 1/2/3.
@@ -225,9 +225,12 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) resetSticks(); });
   // Tombol Mulai cuma perlu di luar permainan — sembunyikan saat sedang main biar layar lega.
   var startBtn = document.getElementById('startBtn');
-  if (startBtn) {
+  var shootBtn = document.getElementById('shootBtn');
+  if (startBtn || shootBtn) {
     setInterval(function () {
-      startBtn.style.display = window.__kotaScreen === 'play' ? 'none' : '';
+      if (startBtn) startBtn.style.display = window.__kotaScreen === 'play' ? 'none' : '';
+      // Tombol tembak cuma muncul setelah dapat pistol — sebelumnya cuma bikin bingung.
+      if (shootBtn) shootBtn.style.display = window.__kotaPistol ? '' : 'none';
     }, 400);
   }
 })();

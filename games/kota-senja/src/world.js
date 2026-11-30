@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=9';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=9';
-import { MISSIONS } from './missions.js?v=9';
+} from './config.js?v=10';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=10';
+import { MISSIONS } from './missions.js?v=10';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -86,6 +86,26 @@ export function createWorld(rng, audio, save) {
   function circleHits(x, y, r) {
     const s = r * 0.78;
     return solidPoint(x, y) || solidPoint(x + s, y) || solidPoint(x - s, y) || solidPoint(x, y + s) || solidPoint(x, y - s);
+  }
+  // Mission spots and raw points can land inside a building depending on the city
+  // seed; snap any target to the nearest open ground so its ring is always reachable.
+  const snapCache = new Map();
+  function snapFree(x, y) {
+    const key = `${Math.round(x)},${Math.round(y)}`;
+    if (snapCache.has(key)) return snapCache.get(key);
+    let out = { x, y };
+    if (circleHits(x, y, 20)) {
+      let done = false;
+      for (let r = 16; r <= 560 && !done; r += 16) {
+        for (let a = 0; a < Math.PI * 2 && !done; a += Math.PI / 8) {
+          const nx = x + Math.cos(a) * r;
+          const ny = y + Math.sin(a) * r;
+          if (!circleHits(nx, ny, 20)) { out = { x: nx, y: ny }; done = true; }
+        }
+      }
+    }
+    snapCache.set(key, out);
+    return out;
   }
   /** Move a circle axis by axis so it slides along walls; returns true if either axis hit. */
   function moveCircle(e, dx, dy, r) {
@@ -204,7 +224,8 @@ export function createWorld(rng, audio, save) {
     state.missionCar = mc;
 
     for (let i = 0; i < PEDS.target; i += 1) spawnPed(true);
-    addPickup(spots.gunCache.x, spots.gunCache.y, 'pistol', 18, 0);
+    const cacheSpot = snapFree(spots.gunCache.x, spots.gunCache.y);
+    addPickup(cacheSpot.x, cacheSpot.y, 'pistol', 18, 0);
     addPickup(spots.sariStall.x - 60, spots.sariStall.y + 30, 'health', 35, 30);
     addPickup(spots.docks.x - 90, spots.docks.y - 20, 'health', 35, 30);
     addPickup(spots.hideout.x + 40, spots.hideout.y - 30, 'health', 35, 30);
@@ -264,8 +285,8 @@ export function createWorld(rng, audio, save) {
   function stepTarget(step) {
     if (!step) return null;
     if (step.kind === 'steal') return state.missionCar ? { x: state.missionCar.x, y: state.missionCar.y } : null;
-    if (step.spot) return spots[step.spot];
-    return { x: step.x, y: step.y };
+    if (step.spot) { const s = spots[step.spot]; return s ? snapFree(s.x, s.y) : null; }
+    return snapFree(step.x, step.y);
   }
   function setBanner(title, text, dur = 4.5) {
     state.banner = { title, text, t: 0, dur };

@@ -1,10 +1,10 @@
 // Drawing only: world state and the current screen in, pixels out. The camera follows the
 // player through the city; the HUD, minimap and menus are drawn in screen space on top.
 // Night is a translucent overlay plus light glows, so the same city reads at noon and 2 am.
-import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=9';
-import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=9';
-import { hash2 } from './random.js?v=9';
-import { STORY_INTRO } from './missions.js?v=9';
+import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=10';
+import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=10';
+import { hash2 } from './random.js?v=10';
+import { STORY_INTRO } from './missions.js?v=10';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
