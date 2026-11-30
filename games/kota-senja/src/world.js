@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=13';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=13';
-import { MISSIONS } from './missions.js?v=13';
+} from './config.js?v=14';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=14';
+import { MISSIONS } from './missions.js?v=14';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -897,9 +897,17 @@ export function createWorld(rng, audio, save) {
         state.stuckX = p.x;
         state.stuckY = p.y;
       } else if (state.stuckT > 1.15) {
-        const back = snapFree(p.x - Math.cos(p.angle) * 52, p.y - Math.sin(p.angle) * 52, PLAYER.radius);
-        p.x = back.x;
-        p.y = back.y;
+        // Escape sideways to the nearest open ground at least a step away —
+        // enough to slip out of a pocket, gentle enough not to fight the player.
+        let esc = null;
+        for (let r = 26; r <= 160 && !esc; r += 10) {
+          for (let a = 0; a < Math.PI * 2 && !esc; a += Math.PI / 6) {
+            const nx = p.x + Math.cos(a) * r;
+            const ny = p.y + Math.sin(a) * r;
+            if (!circleHits(nx, ny, PLAYER.radius)) esc = { x: nx, y: ny };
+          }
+        }
+        if (esc) { p.x = esc.x; p.y = esc.y; }
         state.stuckT = 0;
         state.stuckX = p.x;
         state.stuckY = p.y;
