@@ -2,7 +2,7 @@
 // blocks, and a bay along the south edge with a sand strip and a wooden pier promenade.
 // Everything is generated from the run's seed, so the city is stable within a game and in
 // the screenshot scenes, and different between games.
-import { CITY, TILE } from './config.js';
+import { CITY, TILE } from './config.js?v=4';
 
 export const T_GROUND = 0;
 export const T_ROAD = 1;
@@ -162,7 +162,7 @@ export function generateCity(rng) {
 
   const px = (c, f = 0.5) => (c + f) * TILE;
   const spots = {
-    playerStart: { x: px(9, 0.4), y: px(9, 0.6) },
+    playerStart: { x: px(11, 0.5), y: px(11, 0.5) },
     sariStall: { x: px(9, 0.15), y: px(8, 0.2) },
     docks: { x: px(43, 0.5), y: px(37, 0.5) },
     garage: { x: px(41, 0.5), y: px(17, 0.9) },

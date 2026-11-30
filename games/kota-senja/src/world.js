@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js';
-import { MISSIONS } from './missions.js';
+} from './config.js?v=4';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=4';
+import { MISSIONS } from './missions.js?v=4';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -170,6 +170,23 @@ export function createWorld(rng, audio, save) {
       hasPistol: false, ammo: 0, swingT: 0, shootT: 0, hurtT: 0, lastHurtT: -99,
       bust: 0, stepT: 0, moving: false,
     };
+    // Safe spawn guarantee: if the start point is ever inside something solid,
+    // walk outward in a spiral until a free spot is found — the player can
+    // never begin the game trapped inside a building again.
+    if (circleHits(state.player.x, state.player.y, PLAYER.radius)) {
+      let placed = false;
+      for (let r = 16; r <= 480 && !placed; r += 16) {
+        for (let a = 0; a < Math.PI * 2 && !placed; a += Math.PI / 8) {
+          const nx = spots.playerStart.x + Math.cos(a) * r;
+          const ny = spots.playerStart.y + Math.sin(a) * r;
+          if (!circleHits(nx, ny, PLAYER.radius)) {
+            state.player.x = nx;
+            state.player.y = ny;
+            placed = true;
+          }
+        }
+      }
+    }
     if (saveData) {
       state.player.cash = saveData.cash ?? state.player.cash;
       state.player.hasPistol = !!saveData.hasPistol;
