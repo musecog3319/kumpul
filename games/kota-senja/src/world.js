@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=14';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=14';
-import { MISSIONS } from './missions.js?v=14';
+} from './config.js?v=15';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=15';
+import { MISSIONS } from './missions.js?v=15';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -1035,6 +1035,26 @@ export function createWorld(rng, audio, save) {
   function step(dt, inp) {
     state.events = 0;
     if (state.over) return state.events;
+    // Tombol Tolong: pindahkan pemain (dan mobilnya) ke jalan terbuka terdekat.
+    if (typeof window !== 'undefined' && window.__kotaRescue) {
+      window.__kotaRescue = false;
+      const p = state.player;
+      const from = p.car || p;
+      let dest = null;
+      for (let r = 24; r <= 900 && !dest; r += 24) {
+        for (let a = 0; a < Math.PI * 2 && !dest; a += Math.PI / 10) {
+          const nx = from.x + Math.cos(a) * r;
+          const ny = from.y + Math.sin(a) * r;
+          if (city.typeAtPx(nx, ny) === T_ROAD && !circleHits(nx, ny, 20)) dest = { x: nx, y: ny };
+        }
+      }
+      if (dest) {
+        if (p.car) { p.car.x = dest.x; p.car.y = dest.y; p.car.speed = 0; }
+        p.x = dest.x;
+        p.y = dest.y;
+        p.bust = 0;
+      }
+    }
     state.time += dt;
     state.timeOfDay = (state.timeOfDay + dt / DAY_LENGTH) % 1;
     if (state.banner) {

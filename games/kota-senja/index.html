@@ -8,7 +8,7 @@
 <script>
 // Penjaga anti-cache: cek versi terbaru; kalau halaman ini basi, segarkan sendiri.
 (function () {
-  var V = '14';
+  var V = '15';
   if (/[?&]baru=/.test(location.search)) return;
   fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     t = (t || '').trim();
@@ -81,10 +81,12 @@
 <body>
 <canvas id="game" aria-label="Kota Senja: Neon Underworld — a top-down open-world crime game. Walk and drive around the city, run jobs for Sari, and stay ahead of the police."></canvas>
 <p id="status" role="status" aria-live="polite"></p>
+<div id="errbox" style="display:none; position:fixed; top:6px; left:6px; right:6px; z-index:30; background:#7a1220; color:#fff; font:600 12px system-ui; padding:8px 10px; border-radius:8px;"></div>
 
 <div class="touch">
   <div class="rcol">
     <div class="pills">
+      <button class="tbtn wide" id="helpBtn" type="button">🚑 Tolong</button>
       <button class="tbtn wide" id="lvBtn" type="button">Lv: Normal</button>
       <button class="tbtn wide" id="startBtn" data-tap="Enter" type="button">▶ Mulai</button>
       <button class="tbtn wide" data-tap="KeyP" type="button">⏸ Jeda</button>
@@ -99,7 +101,7 @@
 <div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG</div></div>
 <div class="gas" id="gas" style="display:none"><div class="glabel">GAS / REM</div><div class="gtop">▲</div><div class="knob" id="gasKnob"></div><div class="gbot">▼</div></div>
 
-<script type="module" src="./src/main.js?v=14"></script>
+<script type="module" src="./src/main.js?v=15"></script>
 <script>
 (function () {
   // Level polisi: mudah / normal / susah — tersimpan, berlaku juga buat keyboard 1/2/3.
@@ -256,6 +258,31 @@
   }
   window.addEventListener('blur', resetSticks);
   document.addEventListener('visibilitychange', function () { if (document.hidden) resetSticks(); });
+  // Tombol Tolong: minta dipindah ke jalan terdekat pas nyangkut.
+  var helpBtn = document.getElementById('helpBtn');
+  if (helpBtn) helpBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    window.__kotaRescue = true;
+  });
+  // Perangkap error: tampilkan di layar biar bisa ditangkap layar & dilaporkan.
+  window.addEventListener('error', function (e) {
+    var box = document.getElementById('errbox');
+    if (box && e.message) { box.style.display = 'block'; box.textContent = 'Error: ' + e.message; }
+  });
+  // Ketuk peta buat jalan ke titik itu (jalan keluar cadangan kalau stik bermasalah).
+  var gameCanvas = document.getElementById('game');
+  if (gameCanvas) gameCanvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch') return;
+    if (window.__kotaScreen !== 'play' || window.__kotaCar) return;
+    var cam = window.__kotaCam;
+    if (!cam) return;
+    var rect = gameCanvas.getBoundingClientRect();
+    if (!rect.width) return;
+    window.__kotaTap = {
+      x: cam.x + (e.clientX - rect.left) * (cam.w / rect.width),
+      y: cam.y + (e.clientY - rect.top) * (cam.h / rect.height)
+    };
+  });
   // Tombol Mulai cuma perlu di luar permainan — sembunyikan saat sedang main biar layar lega.
   var startBtn = document.getElementById('startBtn');
   var shootBtn = document.getElementById('shootBtn');

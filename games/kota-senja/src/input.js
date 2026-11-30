@@ -95,7 +95,28 @@ export function createInput(canvas) {
           mouseY,
         };
       }
+      // Ketuk layar buat jalan: ketukan di peta jadi tujuan jalan kalau stik diam.
+      const tap = window.__kotaTap;
+      if (tap && !(joy && joy.active)) {
+        const px = window.__kotaPlayerPos;
+        if (px) {
+          const dx = tap.x - px.x;
+          const dy = tap.y - px.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 16) {
+            window.__kotaTap = null;
+          } else {
+            return {
+              moveX: dx / d, moveY: dy / d, sprint: d > 260,
+              throttle: 0, brake: 0, steer: 0,
+              shoot: mouseDown || held('Space'),
+              mouseX, mouseY,
+            };
+          }
+        }
+      }
       if (joy && joy.active) {
+        window.__kotaTap = null;
         const dx = Math.abs(joy.x) > 0.18 ? joy.x : 0;
         const dy = Math.abs(joy.y) > 0.18 ? joy.y : 0;
         if (dx !== 0 || dy !== 0) {

@@ -1,10 +1,10 @@
 // Drawing only: world state and the current screen in, pixels out. The camera follows the
 // player through the city; the HUD, minimap and menus are drawn in screen space on top.
 // Night is a translucent overlay plus light glows, so the same city reads at noon and 2 am.
-import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=14';
-import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=14';
-import { hash2 } from './random.js?v=14';
-import { STORY_INTRO } from './missions.js?v=14';
+import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=15';
+import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=15';
+import { hash2 } from './random.js?v=15';
+import { STORY_INTRO } from './missions.js?v=15';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -290,6 +290,20 @@ export function createRenderer(canvas) {
       if (b.x + b.w < camera.x - 40 || b.y + b.h < camera.y - 40 || b.x > camera.x + camera.w + 40 || b.y > camera.y + camera.h + 40) continue;
       drawBuilding(b, night);
     }
+    // Tap-to-move destination marker.
+    if (typeof window !== 'undefined' && window.__kotaTap && onScreen(window.__kotaTap.x, window.__kotaTap.y, 40)) {
+      const tp = window.__kotaTap;
+      const pulse = 8 + Math.sin(state.time * 6) * 2.5;
+      ctx.strokeStyle = '#ffd23e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(tp.x - pulse, tp.y - pulse);
+      ctx.lineTo(tp.x + pulse, tp.y + pulse);
+      ctx.moveTo(tp.x + pulse, tp.y - pulse);
+      ctx.lineTo(tp.x - pulse, tp.y + pulse);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
     // Pickups.
     for (const pk of state.pickups) {
       if (!pk.active || !onScreen(pk.x, pk.y, 50)) continue;
@@ -460,7 +474,7 @@ export function createRenderer(canvas) {
     panel(w - 196, 14, 182, 62);
     text(starText, w - 105, 44, 25, state.wanted > 0 ? '#ffd23e' : '#5a6672', 'center');
     text(clockText(state.timeOfDay), w - 105, 68, 13, PALETTE.muted, 'center');
-    text('v14', w - 16, 90, 10, 'rgba(245,240,230,0.4)', 'right');
+    text('v15', w - 16, 90, 10, 'rgba(245,240,230,0.4)', 'right');
     // Objective, top-centre.
     const objective = world.objectiveText();
     if (screen === SCREEN_PLAY && objective) {

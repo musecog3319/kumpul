@@ -5,16 +5,16 @@
 //
 // ?seed=N fixes the city. ?shot=start|foot|drive|chase (with &seed=N) stages that scene
 // instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { SAVE_KEY, STEP } from './config.js?v=14';
-import { createRandom } from './random.js?v=14';
-import { createWorld, EV_SAVE } from './world.js?v=14';
-import { createAudio } from './audio.js?v=14';
+import { SAVE_KEY, STEP } from './config.js?v=15';
+import { createRandom } from './random.js?v=15';
+import { createWorld, EV_SAVE } from './world.js?v=15';
+import { createAudio } from './audio.js?v=15';
 import {
   ACTION_CONFIRM, ACTION_HORN, ACTION_INTERACT, ACTION_MELEE, ACTION_MUTE, ACTION_PAUSE,
   createInput, IDLE_INPUT,
-} from './input.js?v=14';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=14';
-import { stageShot } from './shots.js?v=14';
+} from './input.js?v=15';
+import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=15';
+import { stageShot } from './shots.js?v=15';
 
 const MAX_FRAME = 0.25;
 
@@ -154,6 +154,8 @@ function runGame() {
     window.__kotaCar = !!(world.state && world.state.player && world.state.player.car);
     window.__kotaPistol = !!(world.state && world.state.player && world.state.player.hasPistol);
     window.__kotaScreen = screen;
+    window.__kotaCam = renderer.camera;
+    window.__kotaPlayerPos = world.state && world.state.player ? { x: world.state.player.x, y: world.state.player.y } : null;
     if (screen === SCREEN_PLAY) {
       accumulator += dt;
       const base = input.poll();
@@ -167,7 +169,15 @@ function runGame() {
           aimX: cam.x + base.mouseX,
           aimY: cam.y + base.mouseY,
         };
-        const events = world.step(STEP, inp);
+        let events = 0;
+        try {
+          events = world.step(STEP, inp);
+        } catch (err) {
+          // Never let one bad step freeze the game: show the error on screen
+          // (so it can be screenshotted and reported) and keep the loop alive.
+          const box = document.getElementById('errbox');
+          if (box) { box.style.display = 'block'; box.textContent = 'Error: ' + (err && err.message ? err.message : err); }
+        }
         first = false;
         accumulator -= STEP;
         if (events & EV_SAVE) persist();
