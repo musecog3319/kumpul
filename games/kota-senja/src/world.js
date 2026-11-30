@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=10';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=10';
-import { MISSIONS } from './missions.js?v=10';
+} from './config.js?v=11';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=11';
+import { MISSIONS } from './missions.js?v=11';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -142,6 +142,11 @@ export function createWorld(rng, audio, save) {
     };
   }
   function addPickup(x, y, kind, amount, respawn) {
+    // Pickups snap to open ground too — one once sat inside a wall and players
+    // wedged themselves against the building trying to reach it.
+    const s = snapFree(x, y);
+    x = s.x;
+    y = s.y;
     state.pickups.push({ x, y, kind, amount, respawn: respawn || 0, goneT: 0, active: true, bob: rng.range(0, 6), goneForever: false });
   }
   function spawnPed(anywhere) {
