@@ -8,7 +8,7 @@
 <script>
 // Penjaga anti-cache: cek versi terbaru; kalau halaman ini basi, segarkan sendiri.
 (function () {
-  var V = '17';
+  var V = '18';
   if (/[?&]baru=/.test(location.search)) return;
   fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     t = (t || '').trim();
@@ -101,7 +101,7 @@
 <div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG</div></div>
 <div class="gas" id="gas" style="display:none"><div class="glabel">GAS / REM</div><div class="gtop">▲</div><div class="knob" id="gasKnob"></div><div class="gbot">▼</div></div>
 
-<script type="module" src="./src/main.js?v=17"></script>
+<script type="module" src="./src/main.js?v=18"></script>
 <script>
 (function () {
   // Level polisi: mudah / normal / susah — tersimpan, berlaku juga buat keyboard 1/2/3.
@@ -137,10 +137,14 @@
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       send(code, 'keydown');
+      if (el.id === 'shootBtn') window.__kotaTouchShoot = true;
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
-      el.addEventListener(t, function () { send(code, 'keyup'); });
+      el.addEventListener(t, function () {
+        send(code, 'keyup');
+        if (el.id === 'shootBtn') window.__kotaTouchShoot = false;
+      });
     });
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   });

@@ -91,6 +91,7 @@ export function createInput(canvas) {
           brake,
           steer,
           shoot: mouseDown || held('Space'),
+          autoAim: typeof window !== 'undefined' && !!window.__kotaTouchShoot,
           mouseX,
           mouseY,
         };
@@ -110,6 +111,7 @@ export function createInput(canvas) {
               moveX: dx / d, moveY: dy / d, sprint: d > 260,
               throttle: 0, brake: 0, steer: 0,
               shoot: mouseDown || held('Space'),
+          autoAim: typeof window !== 'undefined' && !!window.__kotaTouchShoot,
               mouseX, mouseY,
             };
           }
@@ -128,6 +130,7 @@ export function createInput(canvas) {
             brake: dy > 0 ? dy : 0,
             steer: dx,
             shoot: mouseDown || held('Space'),
+          autoAim: typeof window !== 'undefined' && !!window.__kotaTouchShoot,
             mouseX,
             mouseY,
           };
@@ -141,6 +144,7 @@ export function createInput(canvas) {
         brake: down ? 1 : 0,
         steer: (right ? 1 : 0) - (left ? 1 : 0),
         shoot: mouseDown || held('Space'),
+          autoAim: typeof window !== 'undefined' && !!window.__kotaTouchShoot,
         mouseX,
         mouseY,
       };

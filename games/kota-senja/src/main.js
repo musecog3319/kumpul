@@ -5,16 +5,16 @@
 //
 // ?seed=N fixes the city. ?shot=start|foot|drive|chase (with &seed=N) stages that scene
 // instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { SAVE_KEY, STEP } from './config.js?v=17';
-import { createRandom } from './random.js?v=17';
-import { createWorld, EV_SAVE } from './world.js?v=17';
-import { createAudio } from './audio.js?v=17';
+import { SAVE_KEY, STEP } from './config.js?v=18';
+import { createRandom } from './random.js?v=18';
+import { createWorld, EV_SAVE } from './world.js?v=18';
+import { createAudio } from './audio.js?v=18';
 import {
   ACTION_CONFIRM, ACTION_HORN, ACTION_INTERACT, ACTION_MELEE, ACTION_MUTE, ACTION_PAUSE,
   createInput, IDLE_INPUT,
-} from './input.js?v=17';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=17';
-import { stageShot } from './shots.js?v=17';
+} from './input.js?v=18';
+import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=18';
+import { stageShot } from './shots.js?v=18';
 
 const MAX_FRAME = 0.25;
 

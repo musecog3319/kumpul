@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, STEP, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=17';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=17';
-import { MISSIONS } from './missions.js?v=17';
+} from './config.js?v=18';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=18';
+import { MISSIONS } from './missions.js?v=18';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -350,8 +350,9 @@ export function createWorld(rng, audio, save) {
     const door = spots.warehouseDoor;
     for (let i = 0; i < count; i += 1) {
       const a = (i / count) * Math.PI * 2;
+      const pt = snapFree(door.x + Math.cos(a) * 120, door.y + Math.sin(a) * 90, 12);
       state.guards.push({
-        id: nextId++, x: door.x + Math.cos(a) * 120, y: door.y + Math.sin(a) * 90,
+        id: nextId++, x: pt.x, y: pt.y,
         angle: a + Math.PI, hp: 2, shootT: rng.range(1.2, 2.0), active: false, strafe: rng.chance(0.5) ? 1 : -1,
       });
     }
@@ -843,6 +844,10 @@ export function createWorld(rng, audio, save) {
   }
   function updateGuard(g, dt) {
     const p = state.player;
+    if (circleHits(g.x, g.y, 12)) {
+      const pt = snapFree(g.x, g.y, 12);
+      g.x = pt.x; g.y = pt.y;
+    }
     const d = dist(g.x, g.y, p.x, p.y);
     if (!g.active && d < 300) g.active = true;
     if (!g.active || state.over) return;
@@ -921,6 +926,16 @@ export function createWorld(rng, audio, save) {
         p.stepT = inp.sprint ? 0.26 : 0.36;
         audio.step();
       }
+    }
+    if (inp.shoot && p.hasPistol && inp.autoAim) {
+      let best = null;
+      let bestD = 460;
+      for (const g of state.guards) {
+        const d = dist(p.x, p.y, g.x, g.y);
+        if (d < bestD) { bestD = d; best = g; }
+      }
+      if (best) { inp.aimX = best.x; inp.aimY = best.y; }
+      else { inp.aimX = p.x + Math.cos(p.angle) * 200; inp.aimY = p.y + Math.sin(p.angle) * 200; }
     }
     if (inp.shoot && p.hasPistol) p.angle = Math.atan2(inp.aimY - p.y, inp.aimX - p.x);
     if (inp.melee) playerMelee();
