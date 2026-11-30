@@ -26,6 +26,22 @@
     .tbtn:active { background: rgba(228,87,46,.85); }
     .tbtn.wide { border-radius: 16px; width: auto; padding: 0 12px; font-size: 13px; height: 48px; }
     .tbtn .sub { display: block; font-size: 9px; font-weight: 700; opacity: .8; }
+    .joy {
+      position: fixed; left: 14px; bottom: calc(30px + env(safe-area-inset-bottom)); z-index: 6;
+      width: 124px; height: 124px; border-radius: 50%;
+      border: 2px solid rgba(255,210,62,.55); background: rgba(17,20,27,.45);
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+      pointer-events: auto;
+    }
+    .joy .knob {
+      position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(255,210,62,.85); border: 2px solid #fff3cf;
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .joy .jlabel {
+      position: absolute; left: -6px; right: -6px; bottom: -22px; text-align: center;
+      color: #f5f0e6; font-size: 11px; font-weight: 700;
+    }
   }
 </style>
 </head>
@@ -41,24 +57,14 @@
     </div>
   </div>
   <div class="row">
-    <div class="cluster">
-      <button class="tbtn" data-hold="ArrowLeft" type="button">◀</button>
-      <button class="tbtn" data-hold="ArrowUp" type="button">▲</button>
-      <button class="tbtn" data-hold="ArrowDown" type="button">▼</button>
-      <button class="tbtn" data-hold="ArrowRight" type="button">▶</button>
-    </div>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <div class="cluster">
-      <button class="tbtn" data-hold="ShiftLeft" type="button">🏃<span class="sub">lari/gas</span></button>
+    <div class="cluster" style="margin-left:auto">
       <button class="tbtn" data-tap="KeyE" type="button">🚗<span class="sub">masuk</span></button>
-    </div>
-    <div class="cluster">
       <button class="tbtn" data-tap="KeyF" type="button">👊<span class="sub">pukul</span></button>
       <button class="tbtn" data-hold="Space" type="button">🔫<span class="sub">tembak</span></button>
     </div>
   </div>
 </div>
+<div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG — dorong mentok = lari/gas</div></div>
 
 <script type="module" src="./src/main.js"></script>
 <script>
@@ -76,23 +82,56 @@
   });
   document.querySelectorAll('[data-hold]').forEach(function (el) {
     var code = el.getAttribute('data-hold');
-    var downAt = 0, upTimer = null;
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
-      el.setPointerCapture(e.pointerId);
-      if (upTimer) { clearTimeout(upTimer); upTimer = null; }
-      downAt = Date.now();
       send(code, 'keydown');
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
-      el.addEventListener(t, function () {
-        if (upTimer) return;
-        var wait = Math.max(0, 700 - (Date.now() - downAt));
-        upTimer = setTimeout(function () { upTimer = null; send(code, 'keyup'); }, wait);
-      });
+      el.addEventListener(t, function () { send(code, 'keyup'); });
     });
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   });
+  // Analog virtual: satu stik untuk semua arah (jalan kaki & setir mobil).
+  var joy = document.getElementById('joy');
+  var knob = document.getElementById('joyKnob');
+  window.__kotaJoy = { x: 0, y: 0, active: false };
+  if (joy && knob && window.matchMedia('(pointer: coarse)').matches) {
+    joy.style.display = 'block';
+    var R = 38;
+    function setKnob(dx, dy) {
+      knob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+    }
+    function update(e) {
+      var rect = joy.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var d = Math.hypot(dx, dy);
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+      setKnob(dx, dy);
+      window.__kotaJoy.x = dx / R;
+      window.__kotaJoy.y = dy / R;
+      window.__kotaJoy.active = true;
+    }
+    function reset() {
+      setKnob(0, 0);
+      window.__kotaJoy.x = 0;
+      window.__kotaJoy.y = 0;
+      window.__kotaJoy.active = false;
+    }
+    joy.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      update(e);
+      try { joy.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    joy.addEventListener('pointermove', function (e) {
+      if (window.__kotaJoy.active) update(e);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      joy.addEventListener(t, reset);
+    });
+    joy.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
 })();
 </script>
 </body>

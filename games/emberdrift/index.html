@@ -94,10 +94,10 @@
     }
     joy.addEventListener('pointerdown', function (e) {
       e.preventDefault();
-      joy.setPointerCapture(e.pointerId);
       send('Enter', 'keydown');
       setTimeout(function () { send('Enter', 'keyup'); }, 70);
       update(e);
+      try { joy.setPointerCapture(e.pointerId); } catch (err) {}
     });
     joy.addEventListener('pointermove', function (e) {
       if (window.__emberJoy.active) update(e);

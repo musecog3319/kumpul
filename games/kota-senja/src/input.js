@@ -62,6 +62,24 @@ export function createInput(canvas) {
      * axis never powers the car), steer from A/D or the arrows.
      */
     poll() {
+      const joy = window.__kotaJoy;
+      if (joy && joy.active) {
+        const dx = Math.abs(joy.x) > 0.18 ? joy.x : 0;
+        const dy = Math.abs(joy.y) > 0.18 ? joy.y : 0;
+        if (dx !== 0 || dy !== 0) {
+          return {
+            moveX: dx,
+            moveY: dy,
+            sprint: Math.hypot(joy.x, joy.y) > 0.92,
+            throttle: dy < 0 ? -dy : 0,
+            brake: dy > 0 ? dy : 0,
+            steer: dx,
+            shoot: mouseDown || held('Space'),
+            mouseX,
+            mouseY,
+          };
+        }
+      }
       const up = held('KeyW', 'ArrowUp');
       const down = held('KeyS', 'ArrowDown');
       const left = held('KeyA', 'ArrowLeft');
