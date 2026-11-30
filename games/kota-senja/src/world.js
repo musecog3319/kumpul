@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, STEP, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=16';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=16';
-import { MISSIONS } from './missions.js?v=16';
+} from './config.js?v=17';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=17';
+import { MISSIONS } from './missions.js?v=17';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -261,6 +261,7 @@ export function createWorld(rng, audio, save) {
     addPickup(spots.warehouseDoor.x + 70, spots.warehouseDoor.y + 40, 'ammo', 14, 30);
     addPickup(spots.garage.x - 80, spots.garage.y, 'ammo', 14, 30);
     addPickup(spots.docks.x + 60, spots.docks.y + 10, 'cash', 25, 45);
+    addPickup(spots.docks.x + 150, spots.docks.y + 50, 'pistol', 14, 0);
     addPickup(spots.ferryPier.x - 120, spots.ferryPier.y, 'cash', 25, 45);
 
     startMission(state.missionIndex, true);
@@ -340,6 +341,9 @@ export function createWorld(rng, audio, save) {
       state.lastCrimeT = state.time;
     }
     if (step.guards) spawnGuards(step.guards);
+    if (step.kind === 'kill' && !state.player.hasPistol) {
+      setBanner('Armed guards ahead', 'You are unarmed. Grab a pistol first: the cache in the alley behind the market, or the stash by the docks.', 6);
+    }
   }
   function spawnGuards(count) {
     state.guards = [];
@@ -348,7 +352,7 @@ export function createWorld(rng, audio, save) {
       const a = (i / count) * Math.PI * 2;
       state.guards.push({
         id: nextId++, x: door.x + Math.cos(a) * 120, y: door.y + Math.sin(a) * 90,
-        angle: a + Math.PI, hp: 3, shootT: rng.range(0.6, 1.6), active: false, strafe: rng.chance(0.5) ? 1 : -1,
+        angle: a + Math.PI, hp: 2, shootT: rng.range(1.2, 2.0), active: false, strafe: rng.chance(0.5) ? 1 : -1,
       });
     }
     state.guardsAlive = count;
@@ -840,7 +844,7 @@ export function createWorld(rng, audio, save) {
   function updateGuard(g, dt) {
     const p = state.player;
     const d = dist(g.x, g.y, p.x, p.y);
-    if (!g.active && d < 340) g.active = true;
+    if (!g.active && d < 300) g.active = true;
     if (!g.active || state.over) return;
     if (d > 175) {
       const a = Math.atan2(p.y - g.y, p.x - g.x);
@@ -852,13 +856,13 @@ export function createWorld(rng, audio, save) {
       if (rng.chance(0.01)) g.strafe *= -1;
     }
     g.shootT -= dt;
-    if (g.shootT <= 0 && d < 330) {
-      g.shootT = rng.range(1.05, 1.6);
+    if (g.shootT <= 0 && d < 300) {
+      g.shootT = rng.range(1.5, 2.3);
       audio.shot();
-      const a = Math.atan2(p.y - g.y, p.x - g.x) + rng.range(-0.07, 0.07);
+      const a = Math.atan2(p.y - g.y, p.x - g.x) + rng.range(-0.12, 0.12);
       const hit = fireHitscan(g.x, g.y, a, 340, false);
       scarePeds(g.x, g.y, 240);
-      if (hit && hit.kind === 'player') hurtPlayer(7, g.x, g.y);
+      if (hit && hit.kind === 'player') hurtPlayer(5, g.x, g.y);
     }
   }
 

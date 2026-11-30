@@ -55,7 +55,7 @@ export const MISSIONS = [
     reward: 600,
     steps: [
       { kind: 'goto', spot: 'warehouseDoor', r: 64, text: 'Go to the dock warehouse' },
-      { kind: 'kill', spot: 'warehouseDoor', guards: 4, text: 'Clear out the Karat guards' },
+      { kind: 'kill', spot: 'warehouseDoor', guards: 3, text: 'Clear out the Karat guards' },
       { kind: 'goto', spot: 'warehouseDoor', r: 54, text: 'Grab the cash bag' },
       { kind: 'goto', spot: 'sariStall', r: 56, text: 'Bring the cash to Sari' },
     ],
