@@ -78,6 +78,7 @@ export function generateCity(rng) {
   for (let br = 0; br < blockRows; br += 1) {
     for (let bc = 0; bc < blockCols; bc += 1) {
       if (parkBlocks.has(blockKey(bc, br))) continue;
+      if (bc === 1 && br === 1) continue; // spawn/market block stays an open plaza — no tower on the player's doorstep
       const bx = bc * CITY.pitch * TILE;
       const by = br * CITY.pitch * TILE;
       const bw = CITY.block * TILE;
