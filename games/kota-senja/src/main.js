@@ -5,16 +5,16 @@
 //
 // ?seed=N fixes the city. ?shot=start|foot|drive|chase (with &seed=N) stages that scene
 // instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { SAVE_KEY, STEP } from './config.js?v=12';
-import { createRandom } from './random.js?v=12';
-import { createWorld, EV_SAVE } from './world.js?v=12';
-import { createAudio } from './audio.js?v=12';
+import { SAVE_KEY, STEP } from './config.js?v=13';
+import { createRandom } from './random.js?v=13';
+import { createWorld, EV_SAVE } from './world.js?v=13';
+import { createAudio } from './audio.js?v=13';
 import {
   ACTION_CONFIRM, ACTION_HORN, ACTION_INTERACT, ACTION_MELEE, ACTION_MUTE, ACTION_PAUSE,
   createInput, IDLE_INPUT,
-} from './input.js?v=12';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=12';
-import { stageShot } from './shots.js?v=12';
+} from './input.js?v=13';
+import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=13';
+import { stageShot } from './shots.js?v=13';
 
 const MAX_FRAME = 0.25;
 
@@ -67,7 +67,10 @@ function runShot(name) {
 function runGame() {
   const input = createInput(canvas);
   let save = readSave();
-  let world = createWorld(createRandom(seed), audio, save);
+  // The city seed lives in the save: Continue rebuilds the SAME city layout,
+  // while a New game rolls a fresh one (with fresh mission target picks).
+  let worldSeed = save && Number.isInteger(save.seed) ? save.seed : seed;
+  let world = createWorld(createRandom(worldSeed), audio, save);
   let screen = SCREEN_TITLE;
   let accumulator = 0;
   let last = performance.now();
@@ -77,13 +80,16 @@ function runGame() {
     status.textContent = message;
   }
   function persist() {
-    writeSave(world.saveData());
-    save = world.saveData();
+    const data = world.saveData();
+    data.seed = worldSeed;
+    writeSave(data);
+    save = data;
   }
   function newGame() {
     clearSave();
     save = null;
-    world = createWorld(createRandom(Math.floor(Math.random() * 4294967296)), audio, null);
+    worldSeed = Math.floor(Math.random() * 4294967296);
+    world = createWorld(createRandom(worldSeed), audio, null);
     screen = SCREEN_PLAY;
     accumulator = 0;
     announce('New game. Sari has work at the night market.');

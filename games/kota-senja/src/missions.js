@@ -18,11 +18,11 @@ export const MISSIONS = [
   {
     id: 'hot-wheels',
     title: 'Hot Wheels',
-    intro: 'Sari: A collector wants the red Kencana sports car parked by the market. Take it — gently — and leave it at the garage on Palm Row.',
+    intro: 'Sari: A collector wants the red Kencana sports car parked by the market. Take it — gently — and leave it at one of my drop garages. Follow the marker.',
     reward: 250,
     steps: [
       { kind: 'steal', spot: 'missionCar', r: 70, text: 'Find the red sports car by the market and take it' },
-      { kind: 'goto', spot: 'garage', r: 74, needCar: true, text: 'Deliver the car to the garage on Palm Row' },
+      { kind: 'goto', spot: 'garage', alts: ['garage', 'garageB', 'garageC'], r: 74, needCar: true, text: 'Deliver the car to the drop garage' },
     ],
   },
   {
@@ -33,8 +33,8 @@ export const MISSIONS = [
     timeLimit: 115,
     steps: [
       { kind: 'goto', spot: 'sariStall', r: 56, text: 'Collect the bag from Sari' },
-      { kind: 'goto', x: 3290, y: 300, r: 62, text: 'Drop 1 of 2: the glass towers, north-east' },
-      { kind: 'goto', x: 300, y: 1700, r: 62, text: 'Drop 2 of 2: the old park gate, west side' },
+      { kind: 'goto', x: 3290, y: 300, r: 62, jitter: 380, text: 'Drop 1 of 2: the glass towers, north-east' },
+      { kind: 'goto', x: 300, y: 1700, r: 62, jitter: 380, text: 'Drop 2 of 2: the old park gate, west side' },
       { kind: 'goto', spot: 'sariStall', r: 56, text: 'Return to Sari before the time runs out' },
     ],
   },
@@ -45,7 +45,7 @@ export const MISSIONS = [
     reward: 350,
     steps: [
       { kind: 'goto', spot: 'warehouseDoor', r: 60, setWanted: 3, text: 'Take the ledger from the dock warehouse' },
-      { kind: 'goto', spot: 'hideout', r: 64, text: 'Escape to the hideout, north-west' },
+      { kind: 'goto', spot: 'hideout', alts: ['hideout', 'hideoutB'], r: 64, text: 'Escape to the hideout' },
     ],
   },
   {
@@ -68,9 +68,9 @@ export const MISSIONS = [
     timeLimit: 160,
     steps: [
       { kind: 'goto', spot: 'raceStart', r: 70, setWanted: 2, text: 'Reach the start beacon by the south market' },
-      { kind: 'goto', x: 300, y: 300, r: 76, text: 'Beacon 2: the north-west towers' },
-      { kind: 'goto', x: 3300, y: 1250, r: 76, text: 'Beacon 3: the east crossing' },
-      { kind: 'goto', x: 700, y: 2050, r: 76, text: 'Beacon 4: the west docks road' },
+      { kind: 'goto', x: 300, y: 300, r: 76, jitter: 420, text: 'Beacon 2: the north-west towers' },
+      { kind: 'goto', x: 3300, y: 1250, r: 76, jitter: 420, text: 'Beacon 3: the east crossing' },
+      { kind: 'goto', x: 700, y: 2050, r: 76, jitter: 420, text: 'Beacon 4: the west docks road' },
       { kind: 'goto', spot: 'ferryPier', r: 70, text: 'Finish at the ferry pier!' },
     ],
   },

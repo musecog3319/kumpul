@@ -2,7 +2,7 @@
 // blocks, and a bay along the south edge with a sand strip and a wooden pier promenade.
 // Everything is generated from the run's seed, so the city is stable within a game and in
 // the screenshot scenes, and different between games.
-import { CITY, TILE } from './config.js?v=12';
+import { CITY, TILE } from './config.js?v=13';
 
 export const T_GROUND = 0;
 export const T_ROAD = 1;
@@ -166,7 +166,10 @@ export function generateCity(rng) {
     sariStall: { x: px(9, 0.15), y: px(8, 0.2) },
     docks: { x: px(43, 0.5), y: px(37, 0.5) },
     garage: { x: px(41, 0.5), y: px(17, 0.9) },
+    garageB: { x: px(8, 0.5), y: px(26, 0.9) },
+    garageC: { x: px(28, 0.5), y: px(5, 0.9) },
     hideout: { x: px(2, 0.5), y: px(2, 0.85) },
+    hideoutB: { x: px(50, 0.5), y: px(8, 0.85) },
     warehouseDoor: { x: px(43, 0.5), y: px(35, 0.55) },
     gunCache: { x: px(18, 0.5), y: px(26, 0.4) },
     ferryPier: { x: px(52, 0.5), y: px(37, 0.5) },

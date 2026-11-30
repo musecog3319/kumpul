@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, DIFFICULTY, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=12';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=12';
-import { MISSIONS } from './missions.js?v=12';
+} from './config.js?v=13';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=13';
+import { MISSIONS } from './missions.js?v=13';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
@@ -90,22 +90,42 @@ export function createWorld(rng, audio, save) {
   // Mission spots and raw points can land inside a building depending on the city
   // seed; snap any target to the nearest open ground so its ring is always reachable.
   const snapCache = new Map();
-  function snapFree(x, y) {
-    const key = `${Math.round(x)},${Math.round(y)}`;
+  function snapFree(x, y, radius = 20) {
+    const key = `${Math.round(x)},${Math.round(y)},${radius}`;
     if (snapCache.has(key)) return snapCache.get(key);
     let out = { x, y };
-    if (circleHits(x, y, 20)) {
+    if (circleHits(x, y, radius)) {
       let done = false;
       for (let r = 16; r <= 560 && !done; r += 16) {
         for (let a = 0; a < Math.PI * 2 && !done; a += Math.PI / 8) {
           const nx = x + Math.cos(a) * r;
           const ny = y + Math.sin(a) * r;
-          if (!circleHits(nx, ny, 20)) { out = { x: nx, y: ny }; done = true; }
+          if (!circleHits(nx, ny, radius)) { out = { x: nx, y: ny }; done = true; }
         }
       }
     }
     snapCache.set(key, out);
     return out;
+  }
+  // Per-playthrough mission targets: alternate spots and jittered points are
+  // resolved ONCE here (and restored from the save on Continue) so the yellow
+  // ring is not always in the same place every new game.
+  function buildStepPicks(saveData) {
+    const picks = {};
+    MISSIONS.forEach((m, mi) => {
+      m.steps.forEach((s, si) => {
+        const key = `${mi}:${si}`;
+        const saved = saveData && saveData.stepPicks && saveData.stepPicks[key];
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) { picks[key] = saved; return; }
+        if (s.alts && s.alts.length) {
+          const spot = spots[rng.pick(s.alts)];
+          if (spot) picks[key] = snapFree(spot.x, spot.y);
+        } else if (s.jitter && Number.isFinite(s.x)) {
+          picks[key] = snapFree(s.x + rng.range(-s.jitter, s.jitter), s.y + rng.range(-s.jitter, s.jitter));
+        }
+      });
+    });
+    return picks;
   }
   /** Move a circle axis by axis so it slides along walls; returns true if either axis hit. */
   function moveCircle(e, dx, dy, r) {
@@ -166,6 +186,10 @@ export function createWorld(rng, audio, save) {
 
   function reset(saveData) {
     nextId = 1;
+    state.stepPicks = buildStepPicks(saveData);
+    state.stuckT = 0;
+    state.stuckX = 0;
+    state.stuckY = 0;
     state.cars = [];
     state.peds = [];
     state.guards = [];
@@ -290,6 +314,10 @@ export function createWorld(rng, audio, save) {
   function stepTarget(step) {
     if (!step) return null;
     if (step.kind === 'steal') return state.missionCar ? { x: state.missionCar.x, y: state.missionCar.y } : null;
+    const m = MISSIONS[state.missionIndex];
+    const si = m ? m.steps.indexOf(step) : -1;
+    const pick = si >= 0 && state.stepPicks ? state.stepPicks[`${state.missionIndex}:${si}`] : null;
+    if (pick) return pick;
     if (step.spot) { const s = spots[step.spot]; return s ? snapFree(s.x, s.y) : null; }
     return snapFree(step.x, step.y);
   }
@@ -855,10 +883,27 @@ export function createWorld(rng, audio, save) {
     }
     const mag = Math.hypot(inp.moveX, inp.moveY);
     p.moving = mag > 0;
+    if (mag === 0) state.stuckT = 0;
     if (mag > 0) {
       const speed = inp.sprint ? PLAYER.sprintSpeed : (inp.shoot && p.hasPistol ? PLAYER.walkSpeed : PLAYER.runSpeed);
       p.angle = Math.atan2(inp.moveY, inp.moveX);
       moveCircle(p, (inp.moveX / mag) * speed * dt, (inp.moveY / mag) * speed * dt, PLAYER.radius);
+      // Anti-nyangkut: pushing hard for over a second without actually moving
+      // means the player is wedged in a corner — hop back to open ground.
+      if (state.stuckT === 0) { state.stuckX = p.x; state.stuckY = p.y; }
+      state.stuckT += dt;
+      if (state.stuckT > 0.5 && dist(p.x, p.y, state.stuckX, state.stuckY) > 6) {
+        state.stuckT = 0;
+        state.stuckX = p.x;
+        state.stuckY = p.y;
+      } else if (state.stuckT > 1.15) {
+        const back = snapFree(p.x - Math.cos(p.angle) * 52, p.y - Math.sin(p.angle) * 52, PLAYER.radius);
+        p.x = back.x;
+        p.y = back.y;
+        state.stuckT = 0;
+        state.stuckX = p.x;
+        state.stuckY = p.y;
+      }
       p.stepT -= dt;
       if (p.stepT <= 0) {
         p.stepT = inp.sprint ? 0.26 : 0.36;
@@ -1041,6 +1086,7 @@ export function createWorld(rng, audio, save) {
         ammo: state.player.ammo,
         won: state.won,
         earned: state.earned,
+        stepPicks: state.stepPicks || {},
       };
     },
   };
