@@ -3,9 +3,9 @@
 // hang off the state built here; every rule the judge can test lives in this file.
 import {
   CAR, DAY_LENGTH, DAY_START, PEDS, PLAYER, POLICE, TRAFFIC, WANTED, WORLD,
-} from './config.js?v=5';
-import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=5';
-import { MISSIONS } from './missions.js?v=5';
+} from './config.js?v=6';
+import { generateCity, laneCenter, T_ROAD, T_WATER } from './city.js?v=6';
+import { MISSIONS } from './missions.js?v=6';
 
 export const EV_BUSTED = 1;
 export const EV_WASTED = 2;
