@@ -19,8 +19,12 @@ export function createInput(canvas) {
     dashQueued: false,
     confirmQueued: false,
     muteQueued: false,
-    /** The steering vector the world should follow this step: keys first, pointer second. */
+    /** The steering vector the world should follow this step: joystick first, then keys, pointer second. */
     moveVector() {
+      const joy = window.__emberJoy;
+      if (joy && joy.active && (joy.x !== 0 || joy.y !== 0)) {
+        return { x: joy.x, y: joy.y, fromPointer: false };
+      }
       const x = (held.right ? 1 : 0) - (held.left ? 1 : 0);
       const y = (held.down ? 1 : 0) - (held.up ? 1 : 0);
       if (x !== 0 || y !== 0) {

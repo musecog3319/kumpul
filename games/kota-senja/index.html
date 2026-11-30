@@ -15,6 +15,7 @@
   @media (pointer: coarse) {
     .touch { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
     .touch .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .touch .row.top { justify-content: flex-end; margin-bottom: 8px; }
     .touch .cluster { display: flex; gap: 8px; pointer-events: auto; }
     .tbtn {
       border: 2px solid rgba(255,210,62,.55); background: rgba(17,20,27,.72); color: #f5f0e6;
@@ -33,16 +34,18 @@
 <p id="status" role="status" aria-live="polite"></p>
 
 <div class="touch">
+  <div class="row top">
+    <div class="cluster">
+      <button class="tbtn wide" data-tap="Enter" type="button">▶ Mulai</button>
+      <button class="tbtn wide" data-tap="KeyP" type="button">⏸ Jeda</button>
+    </div>
+  </div>
   <div class="row">
     <div class="cluster">
       <button class="tbtn" data-hold="ArrowLeft" type="button">◀</button>
       <button class="tbtn" data-hold="ArrowUp" type="button">▲</button>
       <button class="tbtn" data-hold="ArrowDown" type="button">▼</button>
       <button class="tbtn" data-hold="ArrowRight" type="button">▶</button>
-    </div>
-    <div class="cluster">
-      <button class="tbtn wide" data-tap="Enter" type="button">▶ Mulai</button>
-      <button class="tbtn wide" data-tap="KeyP" type="button">⏸</button>
     </div>
   </div>
   <div class="row" style="margin-top:8px">

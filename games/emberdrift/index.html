@@ -7,8 +7,10 @@
 <link rel="stylesheet" href="./style.css">
 <style>
   .touch { display: none; }
+  .joy { display: none; }
+  .thint { text-align: center; color: #cbb; font-size: 13px; padding: 8px 12px 0; margin: 0; }
   @media (pointer: coarse) {
-    .touch { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; padding: 0 8px; }
+    .touch { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: fixed; left: auto; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; padding: 0 12px 0 8px; }
     .thint { position: fixed; top: 8px; left: 0; right: 0; z-index: 5; }
     .tbtn {
       border: 2px solid #ffb347; background: rgba(20,16,28,.85); color: #ffe9c9;
@@ -17,13 +19,28 @@
       touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
     }
     .tbtn:active { background: #e4572e; border-color: #e4572e; }
-    .thint { text-align: center; color: #cbb; font-size: 13px; padding: 8px 12px 0; margin: 0; }
+    .joy {
+      display: block; position: fixed; left: 14px; bottom: calc(30px + env(safe-area-inset-bottom)); z-index: 6;
+      width: 124px; height: 124px; border-radius: 50%;
+      border: 2px solid rgba(255,179,71,.55); background: rgba(20,16,28,.45);
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .joy .knob {
+      position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(255,179,71,.85); border: 2px solid #ffe9c9;
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .joy .jlabel {
+      position: absolute; left: 0; right: 0; bottom: -22px; text-align: center;
+      color: #cbb; font-size: 11px; font-weight: 700;
+    }
   }
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Emberdrift: steer the ember moth keeper with WASD, the arrow keys or the mouse, gather nectar orbs, dash with Space, and wake the Sunbloom in five waves"></canvas>
 <p class="thint" style="display:none"></p>
+<div class="joy" id="joy"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG — geser buat terbang</div></div>
 <div class="touch">
   <button class="tbtn" data-tap="Space" type="button">⚡ Dash</button>
   <button class="tbtn" data-tap="KeyM" type="button">🔊 Suara</button>
@@ -36,7 +53,7 @@
   if (window.matchMedia('(pointer: coarse)').matches) {
     var hint = document.querySelector('.thint');
     hint.style.display = 'block';
-    hint.textContent = '📱 Ketuk layar untuk mulai — tahan & geser jarimu, penjaga hutan akan terbang mengikuti jarimu. Tombol ⚡ Dash buat menerobos wisps es.';
+    hint.textContent = '📱 Ketuk layar untuk mulai — terbang pakai ANALOG di kiri bawah (jari diam di satu tempat), penjaga & pengejarnya kelihatan jelas. ⚡ Dash buat menerobos wisps es.';
   }
   function send(code, type) {
     window.dispatchEvent(new KeyboardEvent(type, { code: code, bubbles: true, cancelable: true }));
@@ -49,6 +66,47 @@
       setTimeout(function () { send(code, 'keyup'); }, 70);
     });
   });
+  // Analog virtual: jari diam di satu tempat, penjaga terbang searah kemiringan stik.
+  var joy = document.getElementById('joy');
+  var knob = document.getElementById('joyKnob');
+  window.__emberJoy = { x: 0, y: 0, active: false };
+  if (joy && knob) {
+    var R = 38;
+    function setKnob(dx, dy) {
+      knob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+    }
+    function update(e) {
+      var rect = joy.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var d = Math.hypot(dx, dy);
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+      setKnob(dx, dy);
+      window.__emberJoy.x = dx / R;
+      window.__emberJoy.y = dy / R;
+      window.__emberJoy.active = true;
+    }
+    function reset() {
+      setKnob(0, 0);
+      window.__emberJoy.x = 0;
+      window.__emberJoy.y = 0;
+      window.__emberJoy.active = false;
+    }
+    joy.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      joy.setPointerCapture(e.pointerId);
+      send('Enter', 'keydown');
+      setTimeout(function () { send('Enter', 'keyup'); }, 70);
+      update(e);
+    });
+    joy.addEventListener('pointermove', function (e) {
+      if (window.__emberJoy.active) update(e);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      joy.addEventListener(t, reset);
+    });
+    joy.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
 })();
 </script>
 </body>
