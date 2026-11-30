@@ -1,0 +1,32 @@
+/* Kestrel Skyway page styling: a dark frame around the canvas stage. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #10151d;
+  color: #dfe7ef;
+  font-family: "Segoe UI", Verdana, sans-serif;
+}
+
+#stage {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+#sky {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #79a6d2;
+  border: 2px solid #2c3e50;
+  border-radius: 6px;
+}
+
+#hint {
+  text-align: center;
+  font-size: 14px;
+  color: #9fb4c8;
+}

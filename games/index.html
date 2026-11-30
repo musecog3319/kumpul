@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Main Game Yuk! — DuniaKlipID</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f3ec; color: #22242a; min-height: 100vh; padding: 24px 16px 40px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 28px; text-align: center; margin-bottom: 6px; }
+  .sub { text-align: center; color: #6b7280; font-size: 15px; margin-bottom: 24px; }
+  .card { display: block; text-decoration: none; color: inherit; background: #fff; border: 2px solid #e7e2d6; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .card:active { transform: scale(.99); }
+  .card .emoji { font-size: 34px; }
+  .card h2 { font-size: 19px; margin: 6px 0 4px; }
+  .card p { font-size: 14px; color: #555a63; line-height: 1.45; }
+  .play { display: inline-block; margin-top: 10px; background: #e4572e; color: #fff; font-weight: 700; font-size: 14px; padding: 8px 18px; border-radius: 999px; }
+  .foot { text-align: center; color: #9aa0aa; font-size: 12px; margin-top: 22px; line-height: 1.5; }
+  .guide { background: #fff; border: 2px dashed #d8d2c2; border-radius: 18px; padding: 18px; margin-top: 26px; }
+  .guide h2 { font-size: 18px; margin-bottom: 10px; }
+  .guide h3 { font-size: 15px; margin: 14px 0 3px; }
+  .guide p { font-size: 13.5px; color: #555a63; line-height: 1.55; }
+  .guide .tip { background: #fdf3e7; border-radius: 12px; padding: 10px 12px; margin-top: 14px; color: #7a4a12; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎮 Main Game Yuk!</h1>
+  <p class="sub">Pilih permainanmu — gratis, langsung main di browser, tanpa install.</p>
+
+  <a class="card" href="stickman/">
+    <div class="emoji">🥢</div>
+    <h2>Stickman Gerak!</h2>
+    <p>Gerakkan stickman merah: jalan, lari, lompat, menari, sampai berantem lawan stickman biru. Pungut senjata di jalan!</p>
+    <span class="play">▶ Main</span>
+  </a>
+
+  <a class="card" href="kota-senja/">
+    <div class="emoji">🚗</div>
+    <h2>Kota Senja: Neon Underworld</h2>
+    <p>Kota terbuka 2D: menyetir keliling kota, jalankan misi, dan hati-hati level buronan kalau bikin onar.</p>
+    <span class="play">▶ Main</span>
+  </a>
+
+  <a class="card" href="kestrel-skyway/">
+    <div class="emoji">✈️</div>
+    <h2>Kestrel Skyway</h2>
+    <p>Terbangkan pesawat melewati lingkaran demi lingkaran di langit — makin rapi lewatnya, makin tinggi poinmu.</p>
+    <span class="play">▶ Main</span>
+  </a>
+
+  <a class="card" href="emberdrift/">
+    <div class="emoji">🔥</div>
+    <h2>Emberdrift</h2>
+    <p>Jadi penjaga hutan malam: kumpulkan bara cahaya sebanyak-banyaknya sambil menghindari kejaran wisps es.</p>
+    <span class="play">▶ Main</span>
+  </a>
+
+  <a class="card" href="senja-duel/">
+    <div class="emoji">🥊</div>
+    <h2>Senja Duel</h2>
+    <p>Duel tarung 2 pemain di satu layar — ajak temanmu dan buktikan siapa yang paling tangguh.</p>
+    <span class="play">▶ Main</span>
+  </a>
+
+  <div class="guide">
+    <h2>📖 Cara Main</h2>
+    <h3>🥢 Stickman Gerak! — paling enak di HP</h3>
+    <p>Ketuk tombol gerakannya: Diam, Jalan, Lari, Lompat, Melambai, Menari. Pilih <b>Lari</b> buat mungut senjata di jalan. Pilih <b>Berantem</b> buat duel lawan stickman biru — ketuk Pukul, Tendang, Senjata, atau Tangkis. Geser ⚡ Kecepatan buat atur laju geraknya.</p>
+    <h3>🚗 Kota Senja — pakai keyboard (komputer/laptop)</h3>
+    <p>Tekan <b>Enter</b> untuk mulai. Jalan kaki & menyetir pakai <b>WASD</b> atau tombol panah (di mobil: W/S = gas/rem, A/D = setir). <b>Spasi</b> atau klik mouse untuk menembak. Ikuti panah penunjuk buat ke misi berikutnya.</p>
+    <h3>✈️ Kestrel Skyway — pakai keyboard</h3>
+    <p>Klik langitnya, lalu tekan <b>Enter</b> untuk terbang. Belok pakai <b>WASD</b> atau tombol panah, <b>Shift/Ctrl</b> buat atur gas, lewati tengah lingkaran buat dapat poin. <b>P</b> = jeda, <b>R</b> = ulang.</p>
+    <h3>🔥 Emberdrift — pakai keyboard</h3>
+    <p>Tekan <b>Enter</b> untuk mulai. Bergerak pakai <b>WASD</b> atau tombol panah, kumpulkan bara cahaya beruntun biar pengalinya naik, dan jangan sampai tertangkap wisps es. <b>Spasi</b> = aksi khusus, <b>M</b> = bisukan suara.</p>
+    <h3>🥊 Senja Duel — pakai keyboard, bisa berdua</h3>
+    <p>Tekan <b>1</b> buat lawan komputer, atau <b>2</b> buat dua pemain satu keyboard. Pemain 1: <b>A/D</b> gerak, <b>W/S</b> lompat/lindung, <b>F/G</b> serang. Pemain 2: tombol <b>panah</b> buat gerak, <b>K/L</b> serang.</p>
+    <p class="tip">📱 <b>Main di HP?</b> Mulai dari <b>Stickman Gerak!</b> — memang dibuat buat layar sentuh. Empat game lainnya paling enak dimainkan pakai keyboard di komputer/laptop.</p>
+  </div>
+
+  <p class="foot">Dari kanal YouTube <b>DuniaKlipID</b> — cerita stickman lucu setiap hari.<br>Semua game berjalan langsung di browser kamu.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+// Keyboard and mouse input. Held keys are read as a continuous state each step; one-shot
+// presses (start, pause, interact, melee) are queued as bit flags and taken once by the loop,
+// so a press between two frames is never lost and never counted twice.
+
+export const ACTION_CONFIRM = 1;
+export const ACTION_PAUSE = 2;
+export const ACTION_INTERACT = 4;
+export const ACTION_MELEE = 8;
+export const ACTION_HORN = 16;
+export const ACTION_MUTE = 32;
+
+const CONFIRM = new Set(['Space', 'Enter']);
+const PAUSE = new Set(['KeyP', 'Escape']);
+
+export function createInput(canvas) {
+  const keys = new Set();
+  let actions = 0;
+  let mouseX = 0;
+  let mouseY = 0;
+  let mouseDown = false;
+
+  window.addEventListener('keydown', (event) => {
+    keys.add(event.code);
+    if (event.repeat) return;
+    if (CONFIRM.has(event.code)) actions |= ACTION_CONFIRM;
+    else if (PAUSE.has(event.code)) actions |= ACTION_PAUSE;
+    else if (event.code === 'KeyE') actions |= ACTION_INTERACT;
+    else if (event.code === 'KeyF') actions |= ACTION_MELEE;
+    else if (event.code === 'KeyH') actions |= ACTION_HORN;
+    else if (event.code === 'KeyM') actions |= ACTION_MUTE;
+    if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault();
+  });
+  window.addEventListener('keyup', (event) => {
+    keys.delete(event.code);
+  });
+  // A key released while the tab is hidden never sends keyup: let go of everything on blur.
+  window.addEventListener('blur', () => {
+    keys.clear();
+    mouseDown = false;
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = event.clientX - rect.left;
+    mouseY = event.clientY - rect.top;
+  });
+  canvas.addEventListener('pointerdown', (event) => {
+    mouseDown = true;
+    mouseX = event.clientX - rect.left;
+    mouseY = event.clientY - rect.top;
+    actions |= ACTION_CONFIRM;
+  });
+  window.addEventListener('pointerup', () => {
+    mouseDown = false;
+  });
+
+  const held = (...codes) => codes.some((code) => keys.has(code));
+
+  return {
+    /**
+     * The continuous control state for one simulation step. On foot, moveX/moveY walk and
+     * sprint boosts; in a car, throttle/brake come only from W/S or the arrows (the steering
+     * axis never powers the car), steer from A/D or the arrows.
+     */
+    poll() {
+      const up = held('KeyW', 'ArrowUp');
+      const down = held('KeyS', 'ArrowDown');
+      const left = held('KeyA', 'ArrowLeft');
+      const right = held('KeyD', 'ArrowRight');
+      return {
+        moveX: (right ? 1 : 0) - (left ? 1 : 0),
+        moveY: (down ? 1 : 0) - (up ? 1 : 0),
+        sprint: held('ShiftLeft', 'ShiftRight'),
+        throttle: up ? 1 : 0,
+        brake: down ? 1 : 0,
+        steer: (right ? 1 : 0) - (left ? 1 : 0),
+        shoot: mouseDown || held('Space'),
+        mouseX,
+        mouseY,
+      };
+    },
+    /** The one-shot presses since the last call, as ACTION_* flags. */
+    takeActions() {
+      const taken = actions;
+      actions = 0;
+      return taken;
+    },
+  };
+}
+
+/** A neutral step input, for menus, paused frames and scripted screenshot scenes. */
+export const IDLE_INPUT = Object.freeze({
+  moveX: 0,
+  moveY: 0,
+  sprint: false,
+  throttle: 0,
+  brake: 0,
+  steer: 0,
+  shoot: false,
+  mouseX: 0,
+  mouseY: 0,
+});
