@@ -23,7 +23,7 @@
       backdrop-filter: blur(2px);
     }
     .tbtn:active { background: rgba(228,87,46,.85); }
-    .tbtn.wide { border-radius: 16px; width: auto; padding: 0 16px; font-size: 14px; height: 48px; }
+    .tbtn.wide { border-radius: 16px; width: auto; padding: 0 12px; font-size: 13px; height: 48px; }
     .tbtn .sub { display: block; font-size: 9px; font-weight: 700; opacity: .8; }
   }
 </style>
@@ -73,9 +73,20 @@
   });
   document.querySelectorAll('[data-hold]').forEach(function (el) {
     var code = el.getAttribute('data-hold');
-    el.addEventListener('pointerdown', function (e) { e.preventDefault(); el.setPointerCapture(e.pointerId); send(code, 'keydown'); });
+    var downAt = 0, upTimer = null;
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      if (upTimer) { clearTimeout(upTimer); upTimer = null; }
+      downAt = Date.now();
+      send(code, 'keydown');
+    });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
-      el.addEventListener(t, function () { send(code, 'keyup'); });
+      el.addEventListener(t, function () {
+        if (upTimer) return;
+        var wait = Math.max(0, 700 - (Date.now() - downAt));
+        upTimer = setTimeout(function () { upTimer = null; send(code, 'keyup'); }, wait);
+      });
     });
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   });
