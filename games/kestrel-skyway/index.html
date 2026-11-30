@@ -5,13 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kestrel Skyway — a ring-course flight game</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  .touch { display: none; }
+  @media (pointer: coarse) {
+    .touch { display: block; max-width: 640px; margin: 10px auto 4px; padding: 0 8px; }
+    .touch .row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .tbtn {
+      border: 2px solid #2c3e50; background: #1b2635; color: #dfe7ef;
+      border-radius: 14px; min-height: 56px; min-width: 60px; padding: 8px 12px;
+      font-family: inherit; font-weight: 700; font-size: 15px;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .tbtn:active { background: #e4572e; border-color: #e4572e; }
+    .tbtn.big { background: #e4572e; border-color: #e4572e; min-height: 60px; font-size: 16px; padding: 10px 20px; }
+    .tbtn .sub { display: block; font-size: 10.5px; font-weight: 600; opacity: .75; }
+  }
+</style>
 </head>
 <body>
 <main id="stage">
   <canvas id="sky" width="1280" height="720"></canvas>
   <p id="hint">Click the sky, then press ENTER to fly. Arrows or WASD steer,
-  Shift / Ctrl work the throttle, P pauses, R restarts.</p>
+  Shift / Ctrl work the throttle, P pauses, R restarts.<br>
+  📱 Di HP: pakai tombol di bawah ini — ▶ Terbang untuk mulai, tahan Gas + sampai lepas landas, lalu belok pakai panah.</p>
+
+  <div class="touch">
+    <div class="row">
+      <button class="tbtn big" data-tap="Enter" type="button">▶ Terbang</button>
+      <button class="tbtn" data-tap="r" type="button">↻<span class="sub">ulang</span></button>
+      <button class="tbtn" data-tap="p" type="button">⏸<span class="sub">jeda</span></button>
+    </div>
+    <div class="row">
+      <button class="tbtn" data-hold="ArrowLeft" type="button">◀<span class="sub">belok kiri</span></button>
+      <button class="tbtn" data-hold="ArrowUp" type="button">▲<span class="sub">hidung naik</span></button>
+      <button class="tbtn" data-hold="ArrowDown" type="button">▼<span class="sub">hidung turun</span></button>
+      <button class="tbtn" data-hold="ArrowRight" type="button">▶<span class="sub">belok kanan</span></button>
+    </div>
+    <div class="row">
+      <button class="tbtn" data-hold="Control" type="button">➖<span class="sub">gas turun</span></button>
+      <button class="tbtn" data-hold="Shift" type="button">➕<span class="sub">gas naik</span></button>
+    </div>
+  </div>
 </main>
 <script type="module" src="src/main.js"></script>
+<script>
+(function () {
+  function send(key, type) {
+    window.dispatchEvent(new KeyboardEvent(type, { key: key, bubbles: true, cancelable: true }));
+  }
+  document.querySelectorAll('[data-tap]').forEach(function (el) {
+    var key = el.getAttribute('data-tap');
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      send(key, 'keydown');
+      setTimeout(function () { send(key, 'keyup'); }, 70);
+    });
+  });
+  document.querySelectorAll('[data-hold]').forEach(function (el) {
+    var key = el.getAttribute('data-hold');
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); el.setPointerCapture(e.pointerId); send(key, 'keydown'); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      el.addEventListener(t, function () { send(key, 'keyup'); });
+    });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+})();
+</script>
 </body>
 </html>

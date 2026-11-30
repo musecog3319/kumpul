@@ -5,10 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emberdrift — Keeper of the Night Grove</title>
 <link rel="stylesheet" href="./style.css">
+<style>
+  .touch { display: none; }
+  @media (pointer: coarse) {
+    .touch { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; padding: 0 8px; }
+    .thint { position: fixed; top: 8px; left: 0; right: 0; z-index: 5; }
+    .tbtn {
+      border: 2px solid #ffb347; background: rgba(20,16,28,.85); color: #ffe9c9;
+      border-radius: 999px; min-height: 54px; padding: 8px 20px;
+      font-family: inherit; font-weight: 800; font-size: 15px;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .tbtn:active { background: #e4572e; border-color: #e4572e; }
+    .thint { text-align: center; color: #cbb; font-size: 13px; padding: 8px 12px 0; margin: 0; }
+  }
+</style>
 </head>
 <body>
-<canvas id="game" aria-label="Emberdrift: steer the ember moth keeper with WASD, the arrow keys or the mouse, gather nectar orbs, dash through frost wisps with Space, and wake the Sunbloom in five waves"></canvas>
+<canvas id="game" aria-label="Emberdrift: steer the ember moth keeper with WASD, the arrow keys or the mouse, gather nectar orbs, dash with Space, and wake the Sunbloom in five waves"></canvas>
+<p class="thint" style="display:none"></p>
+<div class="touch">
+  <button class="tbtn" data-tap="Space" type="button">⚡ Dash</button>
+  <button class="tbtn" data-tap="KeyM" type="button">🔊 Suara</button>
+</div>
 <p id="status" role="status" aria-live="polite"></p>
 <script type="module" src="./src/main.js"></script>
+<script>
+(function () {
+  // Di layar sentuh: mulai cukup ketuk layarnya, gerak dengan menahan & menggeser jari.
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    var hint = document.querySelector('.thint');
+    hint.style.display = 'block';
+    hint.textContent = '📱 Ketuk layar untuk mulai — tahan & geser jarimu, penjaga hutan akan terbang mengikuti jarimu. Tombol ⚡ Dash buat menerobos wisps es.';
+  }
+  function send(code, type) {
+    window.dispatchEvent(new KeyboardEvent(type, { code: code, bubbles: true, cancelable: true }));
+  }
+  document.querySelectorAll('[data-tap]').forEach(function (el) {
+    var code = el.getAttribute('data-tap');
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      send(code, 'keydown');
+      setTimeout(function () { send(code, 'keyup'); }, 70);
+    });
+  });
+})();
+</script>
 </body>
 </html>

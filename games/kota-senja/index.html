@@ -10,11 +10,76 @@
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   /* Read aloud, never shown: the status line screen readers announce. */
   #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Kontrol sentuh — hanya di layar sentuh */
+  .touch { display: none; }
+  @media (pointer: coarse) {
+    .touch { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
+    .touch .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .touch .cluster { display: flex; gap: 8px; pointer-events: auto; }
+    .tbtn {
+      border: 2px solid rgba(255,210,62,.55); background: rgba(17,20,27,.72); color: #f5f0e6;
+      border-radius: 50%; width: 58px; height: 58px; font-size: 20px; font-weight: 800;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+      backdrop-filter: blur(2px);
+    }
+    .tbtn:active { background: rgba(228,87,46,.85); }
+    .tbtn.wide { border-radius: 16px; width: auto; padding: 0 16px; font-size: 14px; height: 48px; }
+    .tbtn .sub { display: block; font-size: 9px; font-weight: 700; opacity: .8; }
+  }
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Kota Senja: Neon Underworld — a top-down open-world crime game. Walk and drive around the city, run jobs for Sari, and stay ahead of the police."></canvas>
 <p id="status" role="status" aria-live="polite"></p>
+
+<div class="touch">
+  <div class="row">
+    <div class="cluster">
+      <button class="tbtn" data-hold="ArrowLeft" type="button">◀</button>
+      <button class="tbtn" data-hold="ArrowUp" type="button">▲</button>
+      <button class="tbtn" data-hold="ArrowDown" type="button">▼</button>
+      <button class="tbtn" data-hold="ArrowRight" type="button">▶</button>
+    </div>
+    <div class="cluster">
+      <button class="tbtn wide" data-tap="Enter" type="button">▶ Mulai</button>
+      <button class="tbtn wide" data-tap="KeyP" type="button">⏸</button>
+    </div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <div class="cluster">
+      <button class="tbtn" data-hold="ShiftLeft" type="button">🏃<span class="sub">lari/gas</span></button>
+      <button class="tbtn" data-tap="KeyE" type="button">🚗<span class="sub">masuk</span></button>
+    </div>
+    <div class="cluster">
+      <button class="tbtn" data-tap="KeyF" type="button">👊<span class="sub">pukul</span></button>
+      <button class="tbtn" data-hold="Space" type="button">🔫<span class="sub">tembak</span></button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="./src/main.js"></script>
+<script>
+(function () {
+  function send(code, type) {
+    window.dispatchEvent(new KeyboardEvent(type, { code: code, bubbles: true, cancelable: true }));
+  }
+  document.querySelectorAll('[data-tap]').forEach(function (el) {
+    var code = el.getAttribute('data-tap');
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      send(code, 'keydown');
+      setTimeout(function () { send(code, 'keyup'); }, 70);
+    });
+  });
+  document.querySelectorAll('[data-hold]').forEach(function (el) {
+    var code = el.getAttribute('data-hold');
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); el.setPointerCapture(e.pointerId); send(code, 'keydown'); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      el.addEventListener(t, function () { send(code, 'keyup'); });
+    });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+})();
+</script>
 </body>
 </html>
