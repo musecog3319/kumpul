@@ -62,7 +62,34 @@ export function createInput(canvas) {
      * axis never powers the car), steer from A/D or the arrows.
      */
     poll() {
+      const up = held('KeyW', 'ArrowUp');
+      const down = held('KeyS', 'ArrowDown');
+      const left = held('KeyA', 'ArrowLeft');
+      const right = held('KeyD', 'ArrowRight');
       const joy = window.__kotaJoy;
+      if (window.__kotaCar) {
+        // Driving: the left stick only steers; a separate gas stick works the pedals.
+        let steer = (right ? 1 : 0) - (left ? 1 : 0);
+        let throttle = up ? 1 : 0;
+        let brake = down ? 1 : 0;
+        if (joy && joy.active && Math.abs(joy.x) > 0.18) steer = joy.x;
+        const gas = window.__kotaGas;
+        if (gas && gas.active) {
+          throttle = gas.y < -0.12 ? -gas.y : 0;
+          brake = gas.y > 0.12 ? gas.y : 0;
+        }
+        return {
+          moveX: steer,
+          moveY: 0,
+          sprint: false,
+          throttle,
+          brake,
+          steer,
+          shoot: mouseDown || held('Space'),
+          mouseX,
+          mouseY,
+        };
+      }
       if (joy && joy.active) {
         const dx = Math.abs(joy.x) > 0.18 ? joy.x : 0;
         const dy = Math.abs(joy.y) > 0.18 ? joy.y : 0;
@@ -80,10 +107,6 @@ export function createInput(canvas) {
           };
         }
       }
-      const up = held('KeyW', 'ArrowUp');
-      const down = held('KeyS', 'ArrowDown');
-      const left = held('KeyA', 'ArrowLeft');
-      const right = held('KeyD', 'ArrowRight');
       return {
         moveX: (right ? 1 : 0) - (left ? 1 : 0),
         moveY: (down ? 1 : 0) - (up ? 1 : 0),

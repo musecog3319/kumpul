@@ -5,16 +5,16 @@
 //
 // ?seed=N fixes the city. ?shot=start|foot|drive|chase (with &seed=N) stages that scene
 // instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { SAVE_KEY, STEP } from './config.js?v=4';
-import { createRandom } from './random.js?v=4';
-import { createWorld, EV_SAVE } from './world.js?v=4';
-import { createAudio } from './audio.js?v=4';
+import { SAVE_KEY, STEP } from './config.js?v=5';
+import { createRandom } from './random.js?v=5';
+import { createWorld, EV_SAVE } from './world.js?v=5';
+import { createAudio } from './audio.js?v=5';
 import {
   ACTION_CONFIRM, ACTION_HORN, ACTION_INTERACT, ACTION_MELEE, ACTION_MUTE, ACTION_PAUSE,
   createInput, IDLE_INPUT,
-} from './input.js?v=4';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=4';
-import { stageShot } from './shots.js?v=4';
+} from './input.js?v=5';
+import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=5';
+import { stageShot } from './shots.js?v=5';
 
 const MAX_FRAME = 0.25;
 
@@ -139,6 +139,7 @@ function runGame() {
     last = now;
     const actions = input.takeActions();
     handleActions(actions);
+    window.__kotaCar = !!(world.state && world.state.player && world.state.player.car);
     if (screen === SCREEN_PLAY) {
       accumulator += dt;
       const base = input.poll();

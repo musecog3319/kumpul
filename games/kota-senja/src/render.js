@@ -1,10 +1,10 @@
 // Drawing only: world state and the current screen in, pixels out. The camera follows the
 // player through the city; the HUD, minimap and menus are drawn in screen space on top.
 // Night is a translucent overlay plus light glows, so the same city reads at noon and 2 am.
-import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=4';
-import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=4';
-import { hash2 } from './random.js?v=4';
-import { STORY_INTRO } from './missions.js?v=4';
+import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=5';
+import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=5';
+import { hash2 } from './random.js?v=5';
+import { STORY_INTRO } from './missions.js?v=5';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -488,14 +488,15 @@ export function createRenderer(canvas) {
       wrapText(b.text, w / 2, 140, 560, 15, PALETTE.text);
       ctx.globalAlpha = 1;
     }
-    // Minimap, bottom-left.
+    // Minimap, bottom-left (lifted above the touch analog stick on touch screens).
     if (mapCanvas) {
+      const lift = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 168 : 0;
       ctx.fillStyle = 'rgba(8,12,18,0.8)';
-      ctx.fillRect(14, camera.h - MAP_H - 30, MAP_W + 8, MAP_H + 8);
-      ctx.drawImage(mapCanvas, 18, camera.h - MAP_H - 26);
+      ctx.fillRect(14, camera.h - MAP_H - 30 - lift, MAP_W + 8, MAP_H + 8);
+      ctx.drawImage(mapCanvas, 18, camera.h - MAP_H - 26 - lift);
       const sx = MAP_W / WORLD.width;
       const sy = MAP_H / WORLD.height;
-      const my = camera.h - MAP_H - 26;
+      const my = camera.h - MAP_H - 26 - lift;
       const target = world.stepTarget();
       if (target && screen === SCREEN_PLAY) {
         ctx.fillStyle = PALETTE.marker;

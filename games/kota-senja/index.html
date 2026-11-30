@@ -42,6 +42,26 @@
       position: absolute; left: -6px; right: -6px; bottom: -22px; text-align: center;
       color: #f5f0e6; font-size: 11px; font-weight: 700;
     }
+    .gas {
+      position: fixed; right: 16px; bottom: 196px; z-index: 6;
+      width: 62px; height: 168px; border-radius: 999px;
+      border: 2px solid rgba(255,210,62,.55); background: rgba(17,20,27,.45);
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .gas .knob {
+      position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(228,87,46,.9); border: 2px solid #ffe9c9;
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .gas .glabel {
+      position: absolute; left: -14px; right: -14px; top: -24px; text-align: center;
+      color: #f5f0e6; font-size: 11px; font-weight: 700;
+    }
+    .gas .gtop, .gas .gbot {
+      position: absolute; left: 0; right: 0; text-align: center; font-size: 13px; color: #f5f0e6; pointer-events: none;
+    }
+    .gas .gtop { top: 6px; }
+    .gas .gbot { bottom: 6px; }
   }
 </style>
 </head>
@@ -64,9 +84,10 @@
     </div>
   </div>
 </div>
-<div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG — dorong mentok = lari/gas</div></div>
+<div class="joy" id="joy" style="display:none"><div class="knob" id="joyKnob"></div><div class="jlabel">ANALOG — dorong mentok = lari kencang</div></div>
+<div class="gas" id="gas" style="display:none"><div class="glabel">GAS / REM</div><div class="gtop">▲</div><div class="knob" id="gasKnob"></div><div class="gbot">▼</div></div>
 
-<script type="module" src="./src/main.js?v=4"></script>
+<script type="module" src="./src/main.js?v=5"></script>
 <script>
 (function () {
   function send(code, type) {
@@ -131,6 +152,47 @@
       joy.addEventListener(t, reset);
     });
     joy.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  // Stik gas vertikal: hanya muncul saat pemain di dalam mobil.
+  var gas = document.getElementById('gas');
+  var gasKnob = document.getElementById('gasKnob');
+  window.__kotaGas = { y: 0, active: false };
+  if (gas && gasKnob && window.matchMedia('(pointer: coarse)').matches) {
+    var GR = 52;
+    function setGasKnob(dy) {
+      gasKnob.style.transform = 'translate(-50%, calc(-50% + ' + dy + 'px))';
+    }
+    function gasUpdate(e) {
+      var rect = gas.getBoundingClientRect();
+      var cy = rect.top + rect.height / 2;
+      var dy = e.clientY - cy;
+      if (dy > GR) dy = GR;
+      if (dy < -GR) dy = -GR;
+      setGasKnob(dy);
+      window.__kotaGas.y = dy / GR;
+      window.__kotaGas.active = true;
+    }
+    function gasReset() {
+      setGasKnob(0);
+      window.__kotaGas.y = 0;
+      window.__kotaGas.active = false;
+    }
+    gas.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      gasUpdate(e);
+      try { gas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    gas.addEventListener('pointermove', function (e) {
+      if (window.__kotaGas.active) gasUpdate(e);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      gas.addEventListener(t, gasReset);
+    });
+    gas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    setInterval(function () {
+      gas.style.display = window.__kotaCar ? 'block' : 'none';
+      if (!window.__kotaCar && window.__kotaGas.active) gasReset();
+    }, 300);
   }
 })();
 </script>

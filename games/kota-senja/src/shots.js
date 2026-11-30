@@ -1,10 +1,10 @@
 // The screenshot scenes behind ?shot=start|foot|drive|chase. Each one builds a fresh world
 // from the scene's seed and plays the real rules forward with scripted inputs, so the frame
 // is what actual play looks like and the same seed always gives the same frame.
-import { STEP } from './config.js?v=4';
-import { laneCenter } from './city.js?v=4';
-import { IDLE_INPUT } from './input.js?v=4';
-import { SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=4';
+import { STEP } from './config.js?v=5';
+import { laneCenter } from './city.js?v=5';
+import { IDLE_INPUT } from './input.js?v=5';
+import { SCREEN_PLAY, SCREEN_TITLE } from './render.js?v=5';
 
 function run(world, seconds, inputFor) {
   const steps = Math.round(seconds / STEP);
