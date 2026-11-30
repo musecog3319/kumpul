@@ -1,10 +1,10 @@
 // Drawing only: world state and the current screen in, pixels out. The camera follows the
 // player through the city; the HUD, minimap and menus are drawn in screen space on top.
 // Night is a translucent overlay plus light glows, so the same city reads at noon and 2 am.
-import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=7';
-import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=7';
-import { hash2 } from './random.js?v=7';
-import { STORY_INTRO } from './missions.js?v=7';
+import { FONT, PALETTE, PLAYER, TILE, WORLD } from './config.js?v=8';
+import { T_GROUND, T_PARK, T_PIER, T_ROAD, T_SAND, T_WATER } from './city.js?v=8';
+import { hash2 } from './random.js?v=8';
+import { STORY_INTRO } from './missions.js?v=8';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -488,37 +488,41 @@ export function createRenderer(canvas) {
       wrapText(b.text, w / 2, 140, 560, 15, PALETTE.text);
       ctx.globalAlpha = 1;
     }
-    // Minimap, bottom-left (lifted above the touch analog stick on touch screens).
+    // Minimap: bottom-left on desktop; on touch screens it shrinks and moves to
+    // the top-left under the HUD so it never covers the road ahead of the player.
     if (mapCanvas) {
-      const lift = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 168 : 0;
+      const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      const dispW = touch ? 148 : MAP_W;
+      const dispH = touch ? 106 : MAP_H;
+      const mx0 = touch ? 10 : 18;
+      const my = touch ? 118 : camera.h - MAP_H - 26;
       ctx.fillStyle = 'rgba(8,12,18,0.8)';
-      ctx.fillRect(14, camera.h - MAP_H - 30 - lift, MAP_W + 8, MAP_H + 8);
-      ctx.drawImage(mapCanvas, 18, camera.h - MAP_H - 26 - lift);
-      const sx = MAP_W / WORLD.width;
-      const sy = MAP_H / WORLD.height;
-      const my = camera.h - MAP_H - 26 - lift;
+      ctx.fillRect(mx0 - 4, my - 4, dispW + 8, dispH + 8);
+      ctx.drawImage(mapCanvas, mx0, my, dispW, dispH);
+      const sx = dispW / WORLD.width;
+      const sy = dispH / WORLD.height;
       const target = world.stepTarget();
       if (target && screen === SCREEN_PLAY) {
         ctx.fillStyle = PALETTE.marker;
         ctx.beginPath();
-        ctx.arc(18 + target.x * sx, my + target.y * sy, 4 + Math.sin(state.time * 5) * 1.2, 0, Math.PI * 2);
+        ctx.arc(mx0 + target.x * sx, my + target.y * sy, 4 + Math.sin(state.time * 5) * 1.2, 0, Math.PI * 2);
         ctx.fill();
       }
       for (const car of state.cars) {
         if (car.driver !== 'police') continue;
         ctx.fillStyle = '#6ea8ff';
-        ctx.fillRect(18 + car.x * sx - 2, my + car.y * sy - 2, 4, 4);
+        ctx.fillRect(mx0 + car.x * sx - 2, my + car.y * sy - 2, 4, 4);
       }
       for (const g of state.guards) {
         ctx.fillStyle = '#ff5d5d';
-        ctx.fillRect(18 + g.x * sx - 2, my + g.y * sy - 2, 4, 4);
+        ctx.fillRect(mx0 + g.x * sx - 2, my + g.y * sy - 2, 4, 4);
       }
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(18 + p.x * sx, my + p.y * sy, 3.4, 0, Math.PI * 2);
+      ctx.arc(mx0 + p.x * sx, my + p.y * sy, 3.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.strokeRect(18 + camera.x * sx, my + camera.y * sy, camera.w * sx, camera.h * sy);
+      ctx.strokeRect(mx0 + camera.x * sx, my + camera.y * sy, camera.w * sx, camera.h * sy);
     }
     // Weapon and speed, bottom-right.
     panel(w - 196, camera.h - 76, 182, 62);
