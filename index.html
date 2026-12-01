@@ -17,7 +17,8 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
   .card h2 { font-size:15px; margin:0 0 10px; }
   label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
-  input { width:100%; padding:9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:14px; }
+  input, textarea { width:100%; padding:9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:14px; font-family:inherit; }
+  textarea { resize:none; line-height:1.35; max-height:120px; overflow-y:auto; }
   button { background:var(--accent); color:var(--accent-t); border:0; border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
   button.ghost { background:transparent; color:var(--accent); border:1px solid var(--line); }
   .row { display:flex; gap:8px; align-items:center; }
@@ -106,7 +107,7 @@
       <div class="row">
         <button class="iconbtn" id="attachBtn" title="Kirim gambar" onclick="document.getElementById('imgFile').click()">📎</button>
         <input type="file" id="imgFile" accept="image/*" class="hidden" onchange="onImagePicked(this)">
-        <input id="msgInput" class="grow" placeholder="Tulis pesan…" maxlength="2000" onkeydown="if(event.key==='Enter')sendMsg()">
+        <textarea id="msgInput" class="grow" rows="1" placeholder="Tulis pesan… (Enter: kirim • Shift+Enter: baris baru)" maxlength="2000" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
         <button onclick="sendMsg()">Kirim</button>
       </div>
     </div>
@@ -343,7 +344,7 @@ async function sendMsg() {
     if (!me) { $('roomErr').textContent = 'Belum gabung grup ini.'; return; }
     await api('/messages', { method: 'POST', headers: Object.assign({}, H, { 'Prefer': 'return=minimal' }),
       body: JSON.stringify({ id: rid(6), group_id: room.id, name: me.name, identity: me.identity, text, ts: Date.now() }) });
-    $('msgInput').value = '';
+    $('msgInput').value = ''; $('msgInput').style.height = 'auto';
     poll();
   } catch (e) { $('roomErr').textContent = e.message; }
 }
