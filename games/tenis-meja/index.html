@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="id">
+  <head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LFHFFL3Z0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LFHFFL3Z0S');
+</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Tenis Meja Stickman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #e9e2cf;
+        --bg-deep: #ddd2b4;
+        --paper: #f8f3e2;
+        --ink: #262219;
+        --ink-soft: #57503e;
+        --red: #c93a30;
+        --blue: #2b5ea7;
+        --line: #262219;
+        --btn-bg: #f8f3e2;
+        --shadow: rgba(38, 34, 25, .25);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17150f;
+          --bg-deep: #100e09;
+          --paper: #f4eed8;
+          --ink: #262219;
+          --ink-soft: #6b6350;
+          --btn-bg: #23201a;
+          --shadow: rgba(0,0,0,.5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Patrick Hand", "Comic Sans MS", cursive;
+        background:
+          radial-gradient(1200px 500px at 50% -80px, var(--bg) 0%, var(--bg-deep) 100%);
+        color: var(--ink);
+        min-height: 100vh;
+        padding: 10px 10px 20px;
+      }
+      @media (prefers-color-scheme: dark) { body { color: #efe8d2; } }
+      .wrap { max-width: 440px; margin: 0 auto; }
+
+      header.top { margin-bottom: 6px; text-align: center; }
+      h1 {
+        font-family: "Caveat", cursive; font-weight: 700;
+        font-size: clamp(28px, 7.5vw, 38px); line-height: .95; margin: 0;
+        transform: rotate(-1.2deg);
+      }
+      h1 .ball { color: var(--red); }
+      .sub { font-size: clamp(13px, 3.4vw, 15px); opacity: .85; margin: 3px auto 0; max-width: 44ch; }
+      @media (prefers-color-scheme: dark) { .sub { color: #cfc6a8; } }
+
+      /* ---------- scoreboard, styled like the sketch box ---------- */
+      .scoreboard {
+        display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;
+        margin: 8px 0;
+        position: sticky; top: 6px; z-index: 10; /* skor tetap kelihatan saat halaman di-scroll */
+      }
+      .score-card {
+        flex: 1 1 280px;
+        background: var(--paper); color: var(--ink);
+        border: 3px solid var(--line); border-radius: 6px 14px 8px 16px / 14px 7px 15px 8px;
+        box-shadow: 3px 4px 0 var(--shadow);
+        padding: 5px 12px 6px;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        transform: rotate(-.4deg);
+      }
+      .score-card .label {
+        font-family: "Caveat", cursive; font-weight: 700;
+        font-size: 16px; letter-spacing: .14em; opacity: .75; line-height: 1;
+      }
+      .names { display: flex; align-items: center; gap: 8px; font-family: "Caveat", cursive; font-weight: 700; }
+      .names .who { font-size: clamp(16px, 4.4vw, 20px); display: flex; align-items: center; gap: 6px; }
+      .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; flex: none; }
+      .dot.red { background: var(--red); } .dot.blue { background: var(--blue); }
+      .serve-dot { width: 9px; height: 9px; border-radius: 50%; background: #e8a812; border: 2px solid var(--ink); visibility: hidden; flex: none; }
+      .serve-dot.on { visibility: visible; }
+      .score-num { font-size: clamp(28px, 7.6vw, 38px); line-height: 1; min-width: 1.6ch; text-align: center; }
+      .score-dash { font-size: 22px; opacity: .55; }
+      .meta-card {
+        flex: 1 1 200px;
+        background: var(--paper); color: var(--ink);
+        border: 3px solid var(--line); border-radius: 14px 6px 16px 8px / 8px 15px 7px 14px;
+        box-shadow: 3px 4px 0 var(--shadow);
+        padding: 5px 12px; transform: rotate(.5deg);
+        display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 8px;
+        font-size: 13.5px;
+      }
+      .meta-card b { font-family: "Caveat", cursive; font-size: 17px; }
+
+      /* ---------- arena (portrait 9:16) ---------- */
+      .arena {
+        position: relative;
+        background: var(--paper);
+        border: 3px solid var(--line);
+        border-radius: 10px 18px 12px 20px / 18px 10px 20px 12px;
+        box-shadow: 5px 7px 0 var(--shadow);
+        overflow: hidden;
+        /* lebar arena mengikuti tinggi layar: judul + skor + arena + level muat satu layar tanpa scroll */
+        max-width: min(100%, max(235px, calc((100vh - 290px) * 9 / 16)));
+        max-width: min(100%, max(235px, calc((100dvh - 290px) * 9 / 16)));
+        margin: 0 auto;
+      }
+      canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; }
+      .overlay {
+        position: absolute; inset: 0; display: none;
+        align-items: center; justify-content: center; text-align: center;
+        background: rgba(248, 243, 226, .82); padding: 18px;
+      }
+      .overlay.show { display: flex; }
+      .overlay .card { max-width: 400px; }
+      .overlay h2 { font-family: "Caveat", cursive; font-size: clamp(34px, 9vw, 50px); margin: 0 0 4px; color: var(--ink); }
+      .overlay p { margin: 0 0 14px; font-size: 17px; color: var(--ink); }
+      .big-btn {
+        font-family: "Caveat", cursive; font-weight: 700; font-size: 24px;
+        background: var(--red); color: #fff8ea; border: 3px solid var(--ink);
+        border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px;
+        padding: 8px 26px 10px; cursor: pointer; min-height: 48px;
+        box-shadow: 3px 4px 0 var(--shadow);
+      }
+      .big-btn:active { transform: translate(2px, 2px); box-shadow: 1px 2px 0 var(--shadow); }
+
+      .msg {
+        min-height: 24px; text-align: center;
+        font-family: "Caveat", cursive; font-weight: 700;
+        font-size: clamp(18px, 4.8vw, 22px); margin-top: 6px; transform: rotate(-.5deg);
+      }
+      @media (prefers-color-scheme: dark) { .msg { color: #f3d34a; } }
+      @media (prefers-color-scheme: light) { .msg { color: #8a6d00; } }
+
+      /* ---------- secondary controls ---------- */
+      .controls {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+        margin-top: 8px;
+      }
+      .btn {
+        font-family: "Patrick Hand", cursive; font-size: 15px;
+        background: var(--btn-bg); color: inherit;
+        border: 2.5px solid currentColor; border-radius: 10px 5px 12px 6px / 6px 12px 5px 10px;
+        padding: 5px 12px; cursor: pointer; min-height: 36px; min-width: 44px;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #efe8d2; } }
+      .btn[aria-pressed="true"] { background: #e8a812; color: #262219; border-color: #262219; }
+      .btn:active { transform: translateY(1px); }
+
+      /* ---------- level row ---------- */
+      .level-row {
+        display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
+        margin-top: 9px;
+      }
+      .level-row .glabel { font-family: "Caveat", cursive; font-weight: 700; font-size: 18px; margin-right: 2px; }
+      @media (prefers-color-scheme: dark) { .level-row .glabel { color: #efe8d2; } }
+
+      .howto {
+        margin-top: 12px; font-size: 14.5px; line-height: 1.5;
+      }
+      @media (prefers-color-scheme: dark) { .howto { color: #cfc6a8; } }
+      .howto b { font-family: "Caveat", cursive; font-size: 19px; }
+      kbd {
+        font-family: inherit; border: 2px solid currentColor; border-bottom-width: 3px;
+        border-radius: 6px; padding: 0 7px; font-size: 14px; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <h1>Tenis Meja <span class="ball">Stickman</span></h1>
+          <p class="sub">Meja dari atas, net di tengah, penonton duduk di sekeliling. Kamu jadi Dodi (merah) di bawah, lawanmu Rudi (biru) di atas dikendalikan komputer. Aturan tenis meja beneran: bola WAJIB memantul di meja — bukan terbang lurus kayak badminton!</p>
+        </div>
+      </header>
+
+      <div class="scoreboard" aria-live="polite">
+        <div class="score-card">
+          <div>
+            <div class="label">SKOR</div>
+            <div class="names">
+              <span class="who"><span class="dot red"></span>Dodi <span class="serve-dot" id="serveL" title="giliran servis"></span></span>
+            </div>
+          </div>
+          <div class="names">
+            <span class="score-num" id="scoreL">0</span>
+            <span class="score-dash">–</span>
+            <span class="score-num" id="scoreR">0</span>
+          </div>
+          <div>
+            <div class="label" style="text-align:right">SKOR</div>
+            <div class="names">
+              <span class="who"><span class="serve-dot" id="serveR"></span>Rudi <span class="dot blue"></span></span>
+            </div>
+          </div>
+        </div>
+        <div class="meta-card">
+          <div>Reli sekarang: <b id="rallyNow">0</b> pukulan</div>
+          <div>Reli terpanjang: <b id="rallyBest">0</b> pukulan</div>
+        </div>
+      </div>
+
+      <div class="arena">
+        <canvas id="game" width="540" height="960" aria-label="Arena tenis meja stickman potret 9 banding 16"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="card">
+            <h2 id="ovTitle">Siap main?</h2>
+            <p id="ovText">Geser Dodi ke kiri-kanan buat mukul bola balik — tapi bola cuma boleh dipukul SETELAH memantul di mejamu, dan pukulanmu harus memantul di meja Rudi. Servis wajib memantul di meja sendiri dulu, baru di meja lawan. Yang duluan 11 poin (unggul 2) menang.</p>
+            <button class="big-btn" id="ovBtn" type="button">Mulai Main!</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg" id="msg">Ketuk arena atau tekan Spasi buat servis.</div>
+
+      <div class="controls">
+        <button class="btn" id="btnSound" type="button" aria-pressed="true">Suara: Nyala</button>
+        <button class="btn" id="btnPause" type="button">Jeda</button>
+        <button class="btn" id="btnReset" type="button">Ulang dari 0</button>
+      </div>
+
+      <div class="level-row" role="group" aria-label="Tingkat kesulitan">
+        <span class="glabel">Level Rudi:</span>
+        <button class="btn diff" type="button" data-diff="easy" aria-pressed="false">Santai</button>
+        <button class="btn diff" type="button" data-diff="normal" aria-pressed="true">Normal</button>
+        <button class="btn diff" type="button" data-diff="hard" aria-pressed="false">Ngeselin</button>
+      </div>
+
+      <p class="howto">
+        <b>Cara main:</b> gerakkan Dodi dengan seret jari langsung di arena, geser mouse, atau tombol
+        <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> di keyboard.
+        Servis pakai <kbd>Spasi</kbd> atau ketuk arena. Servis gantian tiap 2 poin, kayak aturan tenis meja beneran.
+        <b>Aturan pantulan:</b> servis harus memantul dulu di meja sendiri, lalu di meja lawan. Pukulan balasan harus memantul di meja lawan — bola yang lewat net tanpa memantul di sisi yang benar itu fault.
+        Bola yang keluar dari sisi meja itu OUT (poin lawan), nggak memantul balik kayak kena dinding. Kena net atau dua kali memantul di sisi yang sama juga fault.
+        Makin kencang kamu bergerak pas mukul, makin miring arah bolanya — pakai buat ngecoh Rudi, tapi hati-hati jangan sampai out!
+      </p>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var canvas = document.getElementById("game");
+        var ctx = canvas.getContext("2d");
+        var W = 540, H = 960;
+
+        // ---- arena geometry (portrait 9:16, table standing tall) ----
+        var TABLE = { x: 120, y: 250, w: 300, h: 460 };        // table top, long axis vertical
+        var NET_Y = TABLE.y + TABLE.h / 2;                     // net across the middle
+        var ARENA = { left: 96, right: 444 };                  // ball bounce band (side walls)
+        var PADDLE_Y_T = 170, PADDLE_Y_B = 790;                // paddle planes (Rudi top, Dodi bottom)
+        var PADDLE_HALF = 38;                                  // paddle half-width
+        var CENTER_X = W / 2;
+
+        var INK = "#262219", RED = "#c93a30", BLUE = "#2b5ea7", PAPER = "#f8f3e2";
+
+        // ---- hand-drawn helpers: pre-jittered wobbly lines ----
+        function jitter(seed, amt) { // deterministic pseudo-random from seed
+          var s = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+          return ((s - Math.floor(s)) * 2 - 1) * amt;
+        }
+        function wobLine(x1, y1, x2, y2, seed) {
+          var mx = (x1 + x2) / 2 + jitter(seed, 2.2), my = (y1 + y2) / 2 + jitter(seed + 9, 2.2);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
+        }
+        function wobRect(x, y, w, h, seed) {
+          wobLine(x, y, x + w, y, seed); wobLine(x + w, y, x + w, y + h, seed + 1);
+          wobLine(x + w, y + h, x, y + h, seed + 2); wobLine(x, y + h, x, y, seed + 3);
+        }
+        function wobCircle(cx, cy, r, seed) {
+          ctx.beginPath();
+          for (var i = 0; i <= 10; i++) {
+            var a = (i / 10) * Math.PI * 2;
+            var rr = r + jitter(seed + i, 1.1);
+            var px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.stroke();
+        }
+
+        // ---- crowd: seated stick figures (head + body + lap), generated once ----
+        var crowd = [];
+        (function buildCrowd() {
+          var i, x, y;
+          for (i = 0; i < 22; i++) { // top stand, two rows
+            x = 92 + (i % 11) * 36 + jitter(i, 3); y = 18 + Math.floor(i / 11) * 23 + jitter(i + 40, 2);
+            crowd.push({ x: x, y: y, seed: i + 1, jump: 0 });
+          }
+          for (i = 0; i < 22; i++) { // bottom stand, two rows
+            x = 92 + (i % 11) * 36 + jitter(i + 90, 3); y = 918 + Math.floor(i / 11) * 23 + jitter(i + 130, 2);
+            crowd.push({ x: x, y: y, seed: i + 200, jump: 0 });
+          }
+          for (i = 0; i < 34; i++) { // left stand, two columns
+            x = 22 + (i % 2) * 23 + jitter(i + 300, 2); y = 130 + Math.floor(i / 2) * 42 + jitter(i + 320, 4);
+            crowd.push({ x: x, y: y, seed: i + 400, jump: 0 });
+          }
+          for (i = 0; i < 34; i++) { // right stand, two columns
+            x = 495 + (i % 2) * 23 + jitter(i + 500, 2); y = 130 + Math.floor(i / 2) * 42 + jitter(i + 520, 4);
+            crowd.push({ x: x, y: y, seed: i + 600, jump: 0 });
+          }
+        })();
+
+        // ---- audio: tiny synth pops, no files ----
+        var audioCtx = null, soundOn = true;
+        function beep(freq, dur, type, vol, slideTo) {
+          if (!soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type || "square"; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
+            g.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch (e) { /* audio unavailable: play silent */ }
+        }
+        function sndHit() { beep(660, 0.07, "square", 0.07, 330); }
+        function sndBounce() { beep(300, 0.05, "triangle", 0.05); }
+        function sndScore() { beep(523, 0.12, "square", 0.07); setTimeout(function(){ beep(784, 0.16, "square", 0.07); }, 110); }
+        function sndLose() { beep(392, 0.14, "square", 0.06); setTimeout(function(){ beep(262, 0.2, "square", 0.06); }, 120); }
+
+        // ---- game state ----
+        var DIFFS = {
+          easy:   { speed: 300, err: 44, label: "Santai" },
+          normal: { speed: 430, err: 24, label: "Normal" },
+          hard:   { speed: 580, err: 10, label: "Ngeselin" }
+        };
+        var diff = DIFFS.normal;
+
+        var state = "menu"; // menu | serve | play | point | over
+        var paused = false;
+        var scoreL = 0, scoreR = 0;
+        var rally = 0, rallyBest = 0;
+        var serveCount = 0;               // points played, serve swaps every 2
+        var server = "L";                 // who serves (L = Dodi bawah, R = Rudi atas)
+        var pointTimer = 0;
+        var lastScorer = null;
+        var cheerText = "", cheerTimer = 0;
+
+        var player = { x: CENTER_X, vx: 0, swing: 0 };
+        var cpu = { x: CENTER_X, vx: 0, swing: 0, errOff: 0, errTimer: 0 };
+        // Ball flight state for REAL table-tennis bounce rules:
+        // h = pseudo-height above the table (arc between hit/bounce points),
+        // lastHitBy = who hit it last ("L" Dodi / "R" Rudi),
+        // bounceQueue/nextBounceY = the y where the ball must next touch the table,
+        // bouncedOwn/bouncedOpp = legal bounces since the last hit,
+        // crossedNet = the ball has crossed the net on this flight.
+        var ball = { x: CENTER_X, y: NET_Y, vx: 0, vy: 0, trail: [], h: 0,
+                     lastHitBy: null, isServeHit: false, bouncedOwn: false, bouncedOpp: false,
+                     crossedNet: false, segStartY: NET_Y, nextBounceY: null, bounceQueue: [], postTargetY: null };
+        var ripples = []; // expanding rings where the ball touches the table
+        var keys = {};
+        var pointerX = null, pointerActive = false;
+
+        var el = {
+          scoreL: document.getElementById("scoreL"), scoreR: document.getElementById("scoreR"),
+          rallyNow: document.getElementById("rallyNow"), rallyBest: document.getElementById("rallyBest"),
+          serveL: document.getElementById("serveL"), serveR: document.getElementById("serveR"),
+          msg: document.getElementById("msg"),
+          overlay: document.getElementById("overlay"),
+          ovTitle: document.getElementById("ovTitle"), ovText: document.getElementById("ovText"),
+          ovBtn: document.getElementById("ovBtn")
+        };
+
+        function setMsg(t) { el.msg.textContent = t; }
+        function syncScore() {
+          el.scoreL.textContent = scoreL; el.scoreR.textContent = scoreR;
+          el.rallyNow.textContent = rally; el.rallyBest.textContent = rallyBest;
+          el.serveL.className = "serve-dot" + (server === "L" && state !== "over" ? " on" : "");
+          el.serveR.className = "serve-dot" + (server === "R" && state !== "over" ? " on" : "");
+        }
+
+        function otherSide(s) { return s === "L" ? "R" : "L"; }
+
+        // Start a new flight after a hit. Serve: ball must bounce on the
+        // server's OWN side first, then on the opponent's side.
+        // Rally return: ball must cross the net and bounce on the opponent's side.
+        function startFlight(hitter, isServe) {
+          ball.lastHitBy = hitter;
+          ball.isServeHit = isServe;
+          ball.bouncedOwn = false; ball.bouncedOpp = false; ball.crossedNet = false;
+          ball.segStartY = ball.y;
+          ball.postTargetY = null;
+          var ownY, oppY;
+          if (isServe) {
+            ownY = hitter === "L" ? NET_Y + 100 + Math.random() * 45 : NET_Y - 100 - Math.random() * 45;
+            oppY = hitter === "L" ? NET_Y - 100 - Math.random() * 45 : NET_Y + 100 + Math.random() * 45;
+            ball.bounceQueue = [ownY, oppY];
+          } else {
+            oppY = hitter === "L" ? NET_Y - 55 - Math.random() * 115 : NET_Y + 55 + Math.random() * 115;
+            ball.bounceQueue = [oppY];
+          }
+          ball.nextBounceY = ball.bounceQueue.shift();
+        }
+
+        // Pseudo-height of the ball: a sine arc from the last hit/bounce
+        // point to the next bounce point (or, after the legal bounce, on
+        // toward the receiver's paddle plane).
+        function updateBallHeight() {
+          var target = ball.nextBounceY !== null ? ball.nextBounceY : ball.postTargetY;
+          if (target === null || target === undefined) { ball.h = 12; return; }
+          var denom = target - ball.segStartY;
+          var prog = denom !== 0 ? (ball.y - ball.segStartY) / denom : 1;
+          prog = Math.max(0, Math.min(1, prog));
+          var peak = ball.nextBounceY !== null ? 23 : 15;
+          ball.h = 3 + Math.sin(prog * Math.PI) * peak;
+        }
+
+        // The ball just reached its scheduled table-touch point.
+        // Returns true when the point ended (fault / double bounce).
+        function onBounce() {
+          var by = ball.nextBounceY;
+          var side = by < NET_Y ? "R" : "L"; // top half = Rudi, bottom half = Dodi
+          var hitter = ball.lastHitBy, opp = otherSide(hitter);
+          // Touching down outside the table's width = out, no bounce counts.
+          if (ball.x < TABLE.x + 3 || ball.x > TABLE.x + TABLE.w - 3) {
+            awardPoint(opp, "Out! Bola mendarat di luar sisi meja.");
+            return true;
+          }
+          if (side === hitter) { // bounced on the hitter's own side
+            if (!ball.isServeHit) { awardPoint(opp, "Fault! Bola memantul di meja sendiri."); return true; }
+            if (ball.bouncedOwn) { awardPoint(opp, "Fault! Servis memantul dua kali di meja sendiri."); return true; }
+            ball.bouncedOwn = true;
+          } else { // bounced on the opponent's side
+            if (ball.isServeHit && !ball.bouncedOwn) { awardPoint(opp, "Fault! Servis belum memantul di meja sendiri."); return true; }
+            if (ball.bouncedOpp) { awardPoint(hitter, "Dua kali memantul — lawannya telat!"); return true; }
+            ball.bouncedOpp = true;
+          }
+          // legal bounce: ring ripple + tak sound on the table
+          ripples.push({ x: ball.x, y: by, age: 0 });
+          sndBounce();
+          ball.segStartY = by;
+          if (ball.bounceQueue.length) {
+            ball.nextBounceY = ball.bounceQueue.shift();
+          } else {
+            ball.nextBounceY = null;
+            ball.postTargetY = hitter === "L" ? PADDLE_Y_T - 70 : PADDLE_Y_B + 70;
+          }
+          return false;
+        }
+
+        function resetRally(toServe) {
+          rally = 0;
+          ball.trail = [];
+          ripples = [];
+          ball.vx = 0; ball.vy = 0; ball.h = 0;
+          ball.lastHitBy = null; ball.isServeHit = false;
+          ball.bouncedOwn = false; ball.bouncedOpp = false; ball.crossedNet = false;
+          ball.nextBounceY = null; ball.bounceQueue = []; ball.postTargetY = null;
+          var p = toServe === "L" ? player : cpu;
+          ball.x = p.x;
+          ball.y = toServe === "L" ? PADDLE_Y_B - 26 : PADDLE_Y_T + 26;
+          state = "serve";
+          setMsg(toServe === "L" ? "Giliranmu servis — ketuk arena atau tekan Spasi!" : "Rudi servis… siap-siap!");
+          if (toServe === "R") { pointTimer = 0.9; } // cpu serves after a beat
+          syncScore();
+        }
+
+        function doServe() {
+          if (state !== "serve") return;
+          var dir = server === "L" ? -1 : 1; // Dodi serves upward, Rudi downward
+          var speed = 470;
+          var ang = (Math.random() * 0.4 - 0.2); // gentle: a serve must stay on the table
+          ball.vy = dir * speed * Math.cos(ang);
+          ball.vx = speed * Math.sin(ang);
+          startFlight(server, true); // serve: own-side bounce, then opponent-side bounce
+          state = "play";
+          setMsg("");
+          sndHit();
+        }
+
+        function awardPoint(winner, reason) {
+          if (state !== "play") return; // one point per flight, never double-counted
+          if (winner === "L") { scoreL++; sndScore(); } else { scoreR++; sndLose(); }
+          lastScorer = winner;
+          if (rally > rallyBest) rallyBest = rally;
+          // crowd goes wild
+          for (var i = 0; i < crowd.length; i++) if (Math.random() < 0.55) crowd[i].jump = 0.5 + Math.random() * 0.5;
+          if (reason) {
+            cheerText = reason + (winner === "L" ? " Poin Dodi!" : " Poin Rudi!");
+            cheerTimer = 2.1;
+          } else {
+            var cheers = winner === "L"
+              ? ["Yesss! Poin buat Dodi!", "Penonton: \"Dodi! Dodi!\"", "Rudi sampai melongo.", "Pukulan maut!"]
+              : ["Yah, kena Rudi.", "Penonton: \"Ooooh…\"", "Rudi pamer senyum lebar.", "Bola itu licin banget."];
+            cheerText = cheers[Math.floor(Math.random() * cheers.length)];
+            cheerTimer = 1.6;
+          }
+          serveCount++;
+          if (serveCount % 2 === 0) server = server === "L" ? "R" : "L";
+          // win check: 11, lead by 2
+          var top = Math.max(scoreL, scoreR), lead = Math.abs(scoreL - scoreR);
+          if (top >= 11 && lead >= 2) {
+            state = "over"; syncScore();
+            var win = scoreL > scoreR;
+            el.ovTitle.textContent = win ? "Dodi Menang! 🏆" : "Rudi Menang…";
+            el.ovText.textContent = win
+              ? "Skor akhir " + scoreL + " – " + scoreR + ". Penonton berdiri semua! Rudi minta tanding ulang, katanya tadi pemanasan."
+              : "Skor akhir " + scoreL + " – " + scoreR + ". Rudi salto-salto kegirangan. Balas dendam?";
+            el.ovBtn.textContent = "Tanding Ulang";
+            el.overlay.classList.add("show");
+            setMsg("");
+            return;
+          }
+          state = "point"; pointTimer = 1.15;
+          syncScore();
+        }
+
+        function resetMatch() {
+          scoreL = 0; scoreR = 0; rallyBest = 0; serveCount = 0; server = "L";
+          player.x = CENTER_X; cpu.x = CENTER_X;
+          el.overlay.classList.remove("show");
+          resetRally("L");
+        }
+
+        // ---- input ----
+        // FIX "Dodi melorot terus": the pointer target is only tracked while the
+        // pointer is actually down (touch) or moving (mouse), and it is CLEARED
+        // on release / leave / blur — so Dodi never chases a stale tap point.
+        function canvasX(clientX) {
+          var r = canvas.getBoundingClientRect();
+          return (clientX - r.left) * (W / r.width);
+        }
+        function clearPointer() { pointerActive = false; pointerX = null; }
+        canvas.addEventListener("pointerdown", function (e) {
+          pointerActive = true;
+          pointerX = canvasX(e.clientX);
+          if (state === "menu") startFromOverlay();
+          else if (state === "serve" && server === "L") doServe();
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          if (e.pointerType === "mouse" || pointerActive) pointerX = canvasX(e.clientX);
+        });
+        canvas.addEventListener("pointerup", clearPointer);
+        canvas.addEventListener("pointercancel", clearPointer);
+        canvas.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") pointerX = null; });
+        window.addEventListener("blur", function () { keys = {}; clearPointer(); });
+        window.addEventListener("keydown", function (e) {
+          keys[e.key.toLowerCase()] = true;
+          if (e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            if (state === "menu") startFromOverlay();
+            else if (state === "serve" && server === "L") doServe();
+          }
+          if (["arrowleft", "arrowright"].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
+        });
+        window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+
+        function startFromOverlay() {
+          el.overlay.classList.remove("show");
+          resetMatch();
+        }
+        el.ovBtn.addEventListener("click", startFromOverlay);
+        document.getElementById("btnReset").addEventListener("click", function () { paused = false; document.getElementById("btnPause").textContent = "Jeda"; resetMatch(); });
+        document.getElementById("btnPause").addEventListener("click", function () {
+          if (state === "menu" || state === "over") return;
+          paused = !paused;
+          this.textContent = paused ? "Lanjut" : "Jeda";
+          setMsg(paused ? "Istirahat dulu…" : "");
+        });
+        document.getElementById("btnSound").addEventListener("click", function () {
+          soundOn = !soundOn;
+          this.textContent = "Suara: " + (soundOn ? "Nyala" : "Mati");
+          this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        });
+        var diffBtns = document.querySelectorAll(".diff");
+        diffBtns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            diffBtns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+            b.setAttribute("aria-pressed", "true");
+            diff = DIFFS[b.getAttribute("data-diff")];
+            setMsg("Level Rudi: " + diff.label + ".");
+          });
+        });
+
+        // ---- update ----
+        var PLAYER_SPEED = 540;
+        function update(dt, t) {
+          // player movement (left-right along the bottom end)
+          var targetVx = 0;
+          if (keys["arrowleft"] || keys["a"]) targetVx = -PLAYER_SPEED;
+          if (keys["arrowright"] || keys["d"]) targetVx = PLAYER_SPEED;
+          if (pointerX !== null && targetVx === 0) {
+            var d = pointerX - player.x;
+            if (Math.abs(d) > 4) {
+              targetVx = Math.max(-PLAYER_SPEED * 1.6, Math.min(PLAYER_SPEED * 1.6, d * 14));
+            }
+          }
+          player.vx = targetVx;
+          player.x += player.vx * dt;
+          player.x = Math.max(ARENA.left + 22, Math.min(ARENA.right - 22, player.x));
+          if (player.swing > 0) player.swing = Math.max(0, player.swing - dt * 5);
+
+          // cpu movement (left-right along the top end)
+          cpu.errTimer -= dt;
+          if (cpu.errTimer <= 0) { cpu.errTimer = 0.28; cpu.errOff = jitter(Math.random() * 100, diff.err); }
+          var cpuTarget = CENTER_X;
+          if (state === "play" && ball.vy < 0) cpuTarget = ball.x + cpu.errOff * 0.6;
+          else if (state === "serve" && server === "R") cpuTarget = cpu.x; // stays
+          var cd = cpuTarget - cpu.x;
+          cpu.vx = Math.max(-diff.speed, Math.min(diff.speed, cd * 10));
+          if (Math.abs(cd) < 4) cpu.vx = 0;
+          cpu.x += cpu.vx * dt;
+          cpu.x = Math.max(ARENA.left + 22, Math.min(ARENA.right - 22, cpu.x));
+          if (cpu.swing > 0) cpu.swing = Math.max(0, cpu.swing - dt * 5);
+
+          // serve state: ball glued to server
+          if (state === "serve") {
+            var p = server === "L" ? player : cpu;
+            ball.x = p.x + Math.sin(t * 3) * 2;
+            ball.y = server === "L" ? PADDLE_Y_B - 26 : PADDLE_Y_T + 26;
+            if (server === "R") { pointTimer -= dt; if (pointTimer <= 0) doServe(); }
+          }
+
+          // play state physics — table-tennis rules, NO side-wall bounce:
+          // the ball must touch the table on the correct side (see onBounce),
+          // fly over the net, and may only be hit after it bounced on your side.
+          // Leaving the table sideways before a legal bounce = OUT (fault).
+          if (state === "play") {
+            ball.trail.push({ x: ball.x, y: ball.y });
+            if (ball.trail.length > 9) ball.trail.shift();
+            var prevY = ball.y;
+            ball.x += ball.vx * dt;
+            ball.y += ball.vy * dt;
+            updateBallHeight();
+            var hitter = ball.lastHitBy, opp = hitter ? otherSide(hitter) : null;
+
+            // --- net crossing ---
+            if (hitter && !ball.crossedNet && (prevY - NET_Y) * (ball.y - NET_Y) <= 0 && prevY !== ball.y) {
+              ball.crossedNet = true;
+              if (ball.h < 9) { awardPoint(opp, "Kena net! Bola nyangkut."); }
+              else if (ball.isServeHit && !ball.bouncedOwn) { awardPoint(opp, "Fault! Servis nggak memantul di meja sendiri."); }
+            }
+
+            // --- scheduled table bounce (ball crosses its touch-down y) ---
+            if (state === "play" && ball.nextBounceY !== null &&
+                (prevY - ball.nextBounceY) * (ball.y - ball.nextBounceY) <= 0 && prevY !== ball.y) {
+              onBounce(); // may end the point on a fault
+            }
+
+            // --- OUT sideways: no wall, no bounce back — leaving the table
+            // sideways before the legal opponent-side bounce is a fault ---
+            if (state === "play" && hitter && !ball.bouncedOpp &&
+                ball.y > TABLE.y - 6 && ball.y < TABLE.y + TABLE.h + 6 &&
+                (ball.x < TABLE.x - 2 || ball.x > TABLE.x + TABLE.w + 2)) {
+              awardPoint(opp, "Out samping! Bola keluar dari sisi meja.");
+            }
+            // after a legal bounce the ball may fly wide past the receiver —
+            // that's the receiver's miss, point to the hitter, still no wall
+            if (state === "play" && hitter && ball.bouncedOpp && (ball.x < 34 || ball.x > W - 34)) {
+              awardPoint(hitter);
+            }
+
+            // Dodi paddle hit (bottom, ball moving down) — only AFTER the
+            // ball has legally bounced on Dodi's side (no volleys)
+            if (state === "play" && ball.vy > 0 && ball.lastHitBy === "R" && ball.bouncedOpp &&
+                ball.y + 8 >= PADDLE_Y_B - 8 && ball.y < PADDLE_Y_B + 14) {
+              if (Math.abs(ball.x - player.x) <= PADDLE_HALF + 8) {
+                var off = (ball.x - player.x) / (PADDLE_HALF + 8);
+                var sp = Math.min(920, Math.hypot(ball.vx, ball.vy) * 1.045 + 12);
+                var ang = off * 0.62 + player.vx * 0.00045; // capped: extreme angles now go OUT, like real table tennis
+                ball.vy = -sp * Math.cos(ang); ball.vx = sp * Math.sin(ang);
+                ball.y = PADDLE_Y_B - 17;
+                startFlight("L", false);
+                player.swing = 1; rally++; sndHit(); syncScore();
+              }
+            }
+            // Rudi paddle hit (top, ball moving up) — same bounce-first rule
+            if (state === "play" && ball.vy < 0 && ball.lastHitBy === "L" && ball.bouncedOpp &&
+                ball.y - 8 <= PADDLE_Y_T + 8 && ball.y > PADDLE_Y_T - 14) {
+              if (Math.abs(ball.x - cpu.x) <= PADDLE_HALF + 8) {
+                var off2 = (ball.x - cpu.x) / (PADDLE_HALF + 8);
+                var sp2 = Math.min(920, Math.hypot(ball.vx, ball.vy) * 1.045 + 12);
+                var ang2 = off2 * 0.62 + cpu.vx * 0.00045;
+                ball.vy = sp2 * Math.cos(ang2); ball.vx = sp2 * Math.sin(ang2);
+                ball.y = PADDLE_Y_T + 17;
+                startFlight("R", false);
+                cpu.swing = 1; rally++; sndHit(); syncScore();
+              }
+            }
+
+            // --- ball flies past the receiver's end ---
+            if (state === "play" && (ball.y < 34 || ball.y > H - 34)) {
+              if (hitter && ball.bouncedOpp) {
+                awardPoint(hitter); // legal shot, receiver never got it
+              } else if (hitter) {
+                awardPoint(opp, "Out! Bola keluar tanpa memantul di meja lawan.");
+              } else {
+                awardPoint(ball.y < 34 ? "L" : "R");
+              }
+            }
+          }
+          // bounce ripples age in every state
+          for (var ri = ripples.length - 1; ri >= 0; ri--) { ripples[ri].age += dt; if (ripples[ri].age > 0.45) ripples.splice(ri, 1); }
+
+          if (state === "point") {
+            pointTimer -= dt;
+            if (pointTimer <= 0) resetRally(server);
+          }
+          if (cheerTimer > 0) cheerTimer -= dt;
+          for (var i = 0; i < crowd.length; i++) if (crowd[i].jump > 0) crowd[i].jump = Math.max(0, crowd[i].jump - dt);
+        }
+
+        // ---- drawing ----
+        // Upright stick figure standing at one end of the table.
+        // tableDir: -1 = Dodi (table is above him), +1 = Rudi (table below him).
+        function drawStickmanV(x, hipY, color, tableDir, swing, isServer, t, seed) {
+          ctx.save();
+          ctx.strokeStyle = color; ctx.fillStyle = color;
+          ctx.lineWidth = 4.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          var bob = Math.sin(t * 2.2 + seed) * 1.5;
+          var hy = hipY - 40 + bob;                 // head center
+          // head + face
+          wobCircle(x, hy, 12, seed + 3);
+          ctx.beginPath();
+          ctx.arc(x - 4, hy - 1, 1.6, 0, Math.PI * 2);
+          ctx.arc(x + 4, hy - 1, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(x, hy + 2, 4.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+          ctx.lineWidth = 4.5;
+          // body
+          wobLine(x, hy + 12, x, hipY + 6, seed + 5);
+          // legs (ready stance)
+          wobLine(x, hipY + 6, x - 11, hipY + 30, seed + 6);
+          wobLine(x, hipY + 6, x + 12, hipY + 30, seed + 7);
+          // back arm
+          wobLine(x, hy + 18, x - 15, hipY - 2 + Math.sin(t * 2.2 + seed) * 2, seed + 8);
+          // paddle arm — reaches toward the table, swings when hitting
+          var sw = swing > 0 ? Math.sin((1 - swing) * Math.PI) * 12 : 0;
+          var hx = x + 18 + sw * 0.3, hyy = hipY + tableDir * (30 + sw * 0.4);
+          wobLine(x, hy + 18, hx, hyy, seed + 9);
+          // paddle (bet), face lying across the table direction
+          ctx.save();
+          ctx.translate(hx, hyy + tableDir * 7);
+          ctx.rotate(sw * 0.012);
+          ctx.beginPath(); ctx.ellipse(0, 0, 10.5, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+          wobLine(0, -tableDir * 5, -2, -tableDir * 13, seed + 11);
+          ctx.restore();
+          // ball in hand when serving
+          if (isServer && state === "serve") {
+            ctx.beginPath(); ctx.fillStyle = "#e8871e";
+            ctx.arc(x - 17, hipY - 4 + Math.sin(t * 3) * 3, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Seated spectator: head + torso + lap, like sitting in a row.
+        function drawSeated(c, t) {
+          var hop = c.jump > 0 ? Math.abs(Math.sin((0.5 - c.jump) * 14)) * 6 * c.jump : Math.sin(t * 1.6 + c.seed) * 0.8;
+          var x = c.x, y = c.y - hop;
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+          wobCircle(x, y, 5.5, c.seed);
+          ctx.beginPath(); ctx.fillStyle = INK;
+          ctx.arc(x - 2, y - 1, 0.9, 0, Math.PI * 2);
+          ctx.arc(x + 2, y - 1, 0.9, 0, Math.PI * 2); ctx.fill();
+          wobLine(x, y + 6, x, y + 13, c.seed + 1);          // torso
+          wobLine(x - 6, y + 13, x + 6, y + 13, c.seed + 2); // lap (seated)
+          wobLine(x - 6, y + 13, x - 6, y + 17, c.seed + 3); // lower legs
+          wobLine(x + 6, y + 13, x + 6, y + 17, c.seed + 4);
+        }
+
+        function draw(t) {
+          // paper
+          ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+          // faint ruled lines, like notebook paper
+          ctx.strokeStyle = "rgba(43,94,167,.10)"; ctx.lineWidth = 1;
+          for (var ly = 44; ly < H; ly += 34) { ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); }
+
+          // ---- stands (trapezoids around the court, no text labels) ----
+          ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.fillStyle = "rgba(232,168,18,.13)";
+          ctx.beginPath(); ctx.moveTo(70, 8); ctx.lineTo(470, 8); ctx.lineTo(450, 62); ctx.lineTo(90, 62); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(90, 898); ctx.lineTo(450, 898); ctx.lineTo(470, 952); ctx.lineTo(70, 952); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(8, 90); ctx.lineTo(60, 112); ctx.lineTo(60, 848); ctx.lineTo(8, 870); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(532, 90); ctx.lineTo(480, 112); ctx.lineTo(480, 848); ctx.lineTo(532, 870); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // crowd of seated spectators
+          for (var i = 0; i < crowd.length; i++) drawSeated(crowd[i], t);
+
+          // ---- arena floor lines (just floor markings — NOT walls;
+          // the ball never bounces off them, out is out) ----
+          ctx.strokeStyle = "rgba(38,34,25,.35)"; ctx.lineWidth = 2; ctx.setLineDash([7, 7]);
+          ctx.beginPath(); ctx.moveTo(ARENA.left, 76); ctx.lineTo(ARENA.left, 884); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ARENA.right, 76); ctx.lineTo(ARENA.right, 884); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // ---- table ----
+          ctx.fillStyle = "#dcead2";
+          ctx.fillRect(TABLE.x, TABLE.y, TABLE.w, TABLE.h);
+          ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+          wobRect(TABLE.x, TABLE.y, TABLE.w, TABLE.h, 42);
+          // table legs hint (corner ticks)
+          ctx.lineWidth = 3;
+          wobLine(TABLE.x, TABLE.y + 26, TABLE.x - 14, TABLE.y + 18, 51);
+          wobLine(TABLE.x, TABLE.y + TABLE.h - 26, TABLE.x - 14, TABLE.y + TABLE.h - 18, 52);
+          wobLine(TABLE.x + TABLE.w, TABLE.y + 26, TABLE.x + TABLE.w + 14, TABLE.y + 18, 53);
+          wobLine(TABLE.x + TABLE.w, TABLE.y + TABLE.h - 26, TABLE.x + TABLE.w + 14, TABLE.y + TABLE.h - 18, 54);
+          // center line along the table (for doubles, like the sketch's line)
+          ctx.strokeStyle = "rgba(38,34,25,.45)"; ctx.lineWidth = 2;
+          wobLine(TABLE.x + TABLE.w / 2, TABLE.y, TABLE.x + TABLE.w / 2, TABLE.y + TABLE.h, 55);
+
+          // ---- net: hatched strip across the middle ----
+          ctx.fillStyle = "rgba(38,34,25,.06)";
+          ctx.fillRect(TABLE.x - 12, NET_Y - 8, TABLE.w + 24, 16);
+          ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+          wobLine(TABLE.x - 12, NET_Y - 8, TABLE.x + TABLE.w + 12, NET_Y - 8, 61);
+          wobLine(TABLE.x - 12, NET_Y + 8, TABLE.x + TABLE.w + 12, NET_Y + 8, 62);
+          ctx.lineWidth = 1.4;
+          for (var nx = TABLE.x - 6; nx < TABLE.x + TABLE.w + 10; nx += 15) wobLine(nx, NET_Y - 8, nx + 8, NET_Y + 8, nx);
+          wobLine(TABLE.x - 12, NET_Y, TABLE.x + TABLE.w + 12, NET_Y, 63);
+          ctx.lineWidth = 3.4;
+          wobLine(TABLE.x - 12, NET_Y - 10, TABLE.x - 12, NET_Y + 10, 64);
+          wobLine(TABLE.x + TABLE.w + 12, NET_Y - 10, TABLE.x + TABLE.w + 12, NET_Y + 10, 65);
+
+          // ---- paddle guide bars ----
+          ctx.fillStyle = "rgba(43,94,167,.5)";
+          ctx.fillRect(cpu.x - PADDLE_HALF, PADDLE_Y_T - 9, PADDLE_HALF * 2, 3);
+          ctx.fillStyle = "rgba(201,58,48,.5)";
+          ctx.fillRect(player.x - PADDLE_HALF, 866, PADDLE_HALF * 2, 3); // under Dodi's feet (legs end at y 860), not at his neck
+
+          // ---- stickmen ----
+          drawStickmanV(cpu.x, 130, BLUE, 1, cpu.swing, server === "R", t, 21);
+          drawStickmanV(player.x, 830, RED, -1, player.swing, server === "L", t, 7);
+
+          // ---- bounce ripples on the table (where the ball touched) ----
+          for (var rpi = 0; rpi < ripples.length; rpi++) {
+            var rp = ripples[rpi], ra = 1 - rp.age / 0.45;
+            ctx.save();
+            ctx.strokeStyle = "rgba(38,34,25," + (0.55 * ra) + ")"; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 5 + rp.age * 34, 3.5 + rp.age * 20, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+
+          // ---- ball + trail (ball lifts off the table between bounces;
+          // its shadow stays on the ground position) ----
+          for (var ti = 0; ti < ball.trail.length; ti++) {
+            var tp = ball.trail[ti];
+            ctx.beginPath(); ctx.fillStyle = "rgba(232,135,30," + (0.10 + ti * 0.03) + ")";
+            ctx.arc(tp.x, tp.y, 4 + ti * 0.5, 0, Math.PI * 2); ctx.fill();
+          }
+          if (state === "play" || state === "point") {
+            var lift = ball.h * 0.55, br = 8 + ball.h * 0.05;
+            // shadow on the table/floor at the true position
+            ctx.beginPath(); ctx.fillStyle = "rgba(38,34,25,.28)";
+            ctx.ellipse(ball.x, ball.y, 7.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+            // the ball itself, raised by its flight height
+            ctx.beginPath(); ctx.fillStyle = "#e8871e";
+            ctx.arc(ball.x, ball.y - lift, br, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+            ctx.beginPath(); ctx.fillStyle = "rgba(255,255,255,.75)";
+            ctx.arc(ball.x - 2.5, ball.y - lift - 2.5, 2.4, 0, Math.PI * 2); ctx.fill();
+          } else if (state === "menu") {
+            // idle ball bouncing on the table in menu
+            var bx = CENTER_X + Math.sin(t * 0.9) * 100, by = NET_Y - 60 - Math.abs(Math.sin(t * 2.4)) * 50;
+            ctx.beginPath(); ctx.fillStyle = "#e8871e";
+            ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          }
+
+          // ---- cheer bubble ----
+          if (cheerTimer > 0 && state !== "over") {
+            ctx.save();
+            ctx.font = "700 25px Caveat, cursive"; ctx.textAlign = "center";
+            ctx.fillStyle = INK;
+            ctx.translate(CENTER_X, 216); ctx.rotate(-0.01);
+            ctx.fillText(cheerText, 0, 0);
+            ctx.restore();
+          }
+          if (paused) {
+            ctx.fillStyle = "rgba(38,34,25,.55)"; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = PAPER; ctx.font = "700 54px Caveat, cursive"; ctx.textAlign = "center";
+            ctx.fillText("— Jeda —", W / 2, H / 2);
+          }
+        }
+
+        // ---- main loop ----
+        var lastTs = 0;
+        function frame(ts) {
+          var t = ts / 1000;
+          var dt = Math.min(0.033, lastTs ? t - lastTs : 0.016);
+          lastTs = t;
+          if (!paused && state !== "menu") update(dt, t);
+          else { // menu: players idle-bob, crowd sways — still update crowd timers
+            for (var i = 0; i < crowd.length; i++) if (crowd[i].jump > 0) crowd[i].jump = Math.max(0, crowd[i].jump - dt);
+            if (Math.random() < 0.006) crowd[Math.floor(Math.random() * crowd.length)].jump = 0.6;
+          }
+          draw(t);
+          requestAnimationFrame(frame);
+        }
+
+        // ---- init ----
+        el.overlay.classList.add("show");
+        syncScore();
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
